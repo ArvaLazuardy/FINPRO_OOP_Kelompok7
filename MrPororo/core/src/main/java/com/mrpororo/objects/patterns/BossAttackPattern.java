@@ -4,6 +4,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.MathUtils;
 import com.mrpororo.objects.bullets.Bullet;
 import com.mrpororo.objects.enemies.SnowGolem;
+import com.mrpororo.systems.AssetManager;
 
 // Strategy Pattern: satu class = satu Attack pattern .
 public abstract class BossAttackPattern {
@@ -28,6 +29,7 @@ public abstract class BossAttackPattern {
     public void start(SnowGolem boss) {
         timer = 0f;
         finished = false;
+        boss.playAnimation(AssetManager.GOLEM_PROJECTILE);
         onStart(boss);
     }
 
@@ -45,8 +47,15 @@ public abstract class BossAttackPattern {
     // NOTICE ME (PARRY)! METHOD INI NENTUIN PARRYABLE BUAT BULLET.
     // see BulletManager.spawnEvemyBullet() for more info tentang parameter "parryable"
     protected Bullet spawnBullet(SnowGolem boss, float x, float y, float vx, float vy, int damage,
-                                boolean parryable, float w,  float h) {
-        Bullet b  = boss.getBulletManager().spawnEnemyBullet(x, y, vx, vy, damage, parryable);
+                                 boolean parryable, float w,  float h) {
+        return spawnBullet(boss, x, y, vx, vy, damage, parryable, w, h, Bullet.GolemVisual.PROJECTILE);
+    }
+
+    protected Bullet spawnBullet(SnowGolem boss, float x, float y, float vx, float vy, int damage,
+                                 boolean parryable, float w, float h, Bullet.GolemVisual visual) {
+        Bullet b = boss.getBulletManager().spawnEnemyBullet(x, y, vx, vy, damage, parryable);
+        b.setGolemVisual(visual, boss.isPhaseTwo());
+        if (visual == Bullet.GolemVisual.PROJECTILE) boss.playAnimation(AssetManager.GOLEM_PROJECTILE);
         b.setWidth(w);
         b.setHeight(h);
         b.setColor(parryable ? PARRY_COLOR : ICE_COLOR);

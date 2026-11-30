@@ -15,6 +15,7 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.mrpororo.Main;
 import com.mrpororo.levels.Level;
+import com.mrpororo.levels.BossLevel;
 import com.mrpororo.levels.RunGunLevel;
 import com.mrpororo.objects.Player;
 import com.mrpororo.objects.bullets.Bullet;
@@ -122,6 +123,18 @@ public class GameScreen implements Screen {
 
         if (player.isDestroyed() || level.isCompleted()) {
             if (player.isDestroyed()) player.updateDeathAnimation(dt);
+            renderWorld();
+            return;
+        }
+
+        // The boss is no longer a collision target; let the death animation
+        // finish safely before marking the final level complete.
+        if (level instanceof BossLevel && level.getBoss() != null && level.getBoss().isDead()) {
+            stopAbilityEffects();
+            parrySystem.reset();
+            parrySuccessPlaying = false;
+            bulletManager.clear();
+            level.update(dt);
             renderWorld();
             return;
         }
@@ -260,7 +273,7 @@ public class GameScreen implements Screen {
         drawPlayerHealth();
 
         for (Bullet bullet : bulletManager.getActiveEnemyBullets()) {
-            if (bullet.isDestroyed()) continue;
+            if (bullet.isDestroyed() || bullet.hasGolemVisual()) continue;
             shapeRenderer.setColor(bullet.getColor());
             shapeRenderer.rect(bullet.getX(), bullet.getY(), bullet.getWidth(), bullet.getHeight());
         }
@@ -276,6 +289,9 @@ public class GameScreen implements Screen {
 
         batch.begin();
         player.render(batch);
+        for (Bullet bullet : bulletManager.getActiveEnemyBullets()) {
+            if (!bullet.isDestroyed() && bullet.hasGolemVisual()) bullet.render(batch);
+        }
         if (hasBulletSprite) {
             for (Bullet bullet : bulletManager.getActivePlayerBullets()) {
                 if (!bullet.isDestroyed()) bullet.render(batch);
