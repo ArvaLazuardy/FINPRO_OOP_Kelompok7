@@ -179,7 +179,7 @@ public class SpriteTestScreen extends ScreenAdapter {
         dyingAnimation = loadAnimation(
             "player/dying/",
             "dying",
-            7,
+            9,
             0.12f,
             Animation.PlayMode.NORMAL
         );
@@ -525,33 +525,31 @@ public class SpriteTestScreen extends ScreenAdapter {
         float y,
         float width,
         float height,
-        boolean flipX
+        boolean flip
     ) {
-
         float u = region.getU();
         float v = region.getV();
 
         float u2 = region.getU2();
         float v2 = region.getV2();
 
-        // Flip horizontal only
-        if (flipX) {
+        // Flip vertical agar kepala kembali di atas
+        float tempV = v;
+        v = v2;
+        v2 = tempV;
 
-            float temp = u;
+        // Flip horizontal untuk arah kiri/kanan
+        if (flip) {
+            float tempU = u;
             u = u2;
-            u2 = temp;
+            u2 = tempU;
         }
 
         batch.draw(
             region.getTexture(),
-            x,
-            y,
-            width,
-            height,
-            u,
-            v,
-            u2,
-            v2
+            x, y,
+            width, height,
+            u, v, u2, v2
         );
     }
 
