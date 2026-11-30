@@ -39,7 +39,8 @@ public class TestLevel extends Level {
     @Override
     protected void updateLevel(float delta) {
         if (boss == null) return;
-        if (enemyDelta > 0f) boss.update(enemyDelta);
+        if (boss.isDead()) boss.updateDeathAnimation(delta);
+        else if (enemyDelta > 0f) boss.update(enemyDelta);
 
         // debug: H = boss kena 10 damage (Phase 2 saat HP <= 50%)
         if (Gdx.input.isKeyJustPressed(Input.Keys.H)) boss.takeDamage(100);
@@ -50,6 +51,7 @@ public class TestLevel extends Level {
         // platform bersprite (kalau tileset ada)
         batch.begin();
         for (Platform p : platforms) p.render(batch);
+        if (boss != null && boss.hasVisual()) boss.render(batch);
         batch.end();
 
         renderer.begin(ShapeRenderer.ShapeType.Filled);
@@ -60,7 +62,7 @@ public class TestLevel extends Level {
         }
 
         if (boss != null) {
-            boss.render(renderer);
+            if (!boss.hasVisual()) boss.render(renderer);
 
             float ratio = (float) boss.getHealth() / boss.getMaxHealth();
             float barX = worldWidth - 20f - 400f, barY = worldHeight - 40f;

@@ -30,6 +30,20 @@ public class RisingSpikeMovement implements BulletMovementPattern {
         this.maxHeight = maxHeight;
     }
 
+    public boolean isWarning(float time) { return time < warnTime; }
+
+    public int getVisualFrame(float time, int count) {
+        if (time < warnTime) return 0;
+        float riseEnd = warnTime + riseTime;
+        float holdEnd = riseEnd + holdTime;
+        if (time < riseEnd) {
+            return Math.min(count - 1, (int)((time - warnTime) / riseTime * count));
+        }
+        if (time < holdEnd) return count - 1;
+        float progress = MathUtils.clamp((time - holdEnd) / retractTime, 0f, 1f);
+        return Math.max(0, count - 1 - (int)(progress * count));
+    }
+
     @Override
     public void move(Bullet b, float delta) {
         float t = b.getStateTime();

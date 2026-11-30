@@ -38,21 +38,25 @@ public class BossLevel extends Level {
     protected void updateLevel(float delta) {
         if (boss == null) return;
 
-        if (enemyDelta > 0f) boss.update(enemyDelta);
-
-        if (boss.isDead()) complete();
+        if (boss.isDead()) {
+            boss.updateDeathAnimation(delta);
+            if (boss.isDeathAnimationFinished()) complete();
+        } else if (enemyDelta > 0f) {
+            boss.update(enemyDelta);
+        }
     }
 
     @Override
     public void render(SpriteBatch batch, ShapeRenderer renderer) {
         batch.begin();
         for (Platform p : platforms) p.render(batch);
+        if (boss != null && boss.hasVisual()) boss.render(batch);
         batch.end();
 
         if (boss == null) return;
 
         renderer.begin(ShapeRenderer.ShapeType.Filled);
-        boss.render(renderer); // placeholder rectangle (skip otomatis kalau sudah mati)
+        if (!boss.hasVisual()) boss.render(renderer);
 
         // boss health bar (kanan atas)
         float ratio = (float) boss.getHealth() / boss.getMaxHealth();

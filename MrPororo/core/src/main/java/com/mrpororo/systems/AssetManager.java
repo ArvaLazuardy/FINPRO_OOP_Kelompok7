@@ -2,6 +2,7 @@ package com.mrpororo.systems;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
@@ -35,6 +36,16 @@ public class AssetManager {
     public static final String PLAYER_SHOOT = "player_shoot";
     public static final String PLAYER_DYING = "player_dying";
     public static final String PLAYER_BULLET = "player_bullet";
+
+    public static final String GOLEM_IDLE = "golem_idle";
+    public static final String GOLEM_WALK = "golem_walk";
+    public static final String GOLEM_JUMP = "golem_jump";
+    public static final String GOLEM_LAND = "golem_land";
+    public static final String GOLEM_DEATH = "golem_death";
+    public static final String GOLEM_PROJECTILE = "golem_projectile";
+    public static final String GOLEM_SLAM = "golem_slam";
+    public static final String GOLEM_BULLET = "golem_bullet";
+    public static final String GOLEM_SPIKE = "golem_spike";
 
     private Map<String, TextureRegion> textureRegionMap;
     private Map<String, Animation<TextureRegion>> animationMap;
@@ -245,8 +256,84 @@ public class AssetManager {
         if (bullet != null) registerRegion(PLAYER_BULLET, new TextureRegion(bullet));
     }
 
+
+    // The original PNGs are reused; palette variants are generated in memory.
+    public static String golemVisualKey(String key, boolean phaseTwo, boolean parryable) {
+        return key + (parryable ? "_pink" : phaseTwo ? "_purple" : "");
+    }
+
+    private Texture loadGolemVariant(String path, boolean pink) {
+        String cacheKey = path + (pink ? "#pink" : "#purple");
+        Texture cached = textureMap.get(cacheKey);
+        if (cached != null) return cached;
+        if (!Gdx.files.internal(path).exists()) return null;
+        Pixmap source = new Pixmap(Gdx.files.internal(path));
+        Pixmap recolored = new Pixmap(source.getWidth(), source.getHeight(), Pixmap.Format.RGBA8888);
+        recolored.setBlending(Pixmap.Blending.None);
+        try {
+            for (int y = 0; y < source.getHeight(); y++) {
+                for (int x = 0; x < source.getWidth(); x++) {
+                    int rgba = source.getPixel(x, y);
+                    int r = (rgba >>> 24) & 255;
+                    int g = (rgba >>> 16) & 255;
+                    int b = (rgba >>> 8) & 255;
+                    int a = rgba & 255;
+                    // Bring up red from blue instead of multiplying red by a tint.
+                    int nr = Math.max(r, Math.round(b * (pink ? 1f : 0.82f)));
+                    int ng = Math.round(g * (pink ? 0.48f : 0.58f));
+                    int nb = Math.round(b * (pink ? 0.72f : 1f));
+                    recolored.drawPixel(x, y, (nr << 24) | (ng << 16) | (nb << 8) | a);
+                }
+            }
+            Texture texture = new Texture(recolored);
+            texture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
+            textureMap.put(cacheKey, texture);
+            return texture;
+        } finally {
+            source.dispose();
+            recolored.dispose();
+        }
+    }
+
+    private void registerGolemAnimation(String key, String suffix, int count, float duration,
+                                        Animation.PlayMode mode, boolean reverse, int[][] crops) {
+        boolean projectile = key.equals(GOLEM_BULLET) || key.equals(GOLEM_SPIKE);
+        for (int variant = 0; variant < (projectile ? 3 : 2); variant++) {
+            TextureRegion[] frames = new TextureRegion[count];
+            boolean missing = false;
+            for (int i = 0; i < count; i++) {
+                int number = reverse ? count - i : i + 1;
+                String path = "Golem/" + number + suffix + ".png";
+                Texture tex = variant == 0 ? loadTexture(path) : loadGolemVariant(path, variant == 2);
+                if (tex == null) { missing = true; break; }
+                int[] c = crops == null ? null : crops[number - 1];
+                frames[i] = c == null ? new TextureRegion(tex)
+                    : new TextureRegion(tex, c[0], c[1], c[2], c[3]);
+            }
+            if (missing) continue;
+            String visualKey = golemVisualKey(key, variant == 1, variant == 2);
+            Animation<TextureRegion> anim = new Animation<>(duration, frames);
+            anim.setPlayMode(mode);
+            animationMap.put(visualKey, anim);
+            textureRegionMap.put(visualKey, frames[0]);
+        }
+    }
+
+    private void registerGolemAssets() {
+        registerGolemAnimation(GOLEM_IDLE, " GolemDiam", 6, 0.14f, Animation.PlayMode.LOOP, false, null);
+        registerGolemAnimation(GOLEM_WALK, " GolemJalan", 8, 0.10f, Animation.PlayMode.LOOP, false, null);
+        registerGolemAnimation(GOLEM_JUMP, " GolemJump", 6, 0.10f, Animation.PlayMode.NORMAL, false, null);
+        registerGolemAnimation(GOLEM_LAND, " GolemLand", 4, 0.10f, Animation.PlayMode.NORMAL, false, null);
+        registerGolemAnimation(GOLEM_DEATH, "GolemDeath", 6, 0.13f, Animation.PlayMode.NORMAL, true, null);
+        registerGolemAnimation(GOLEM_PROJECTILE, "GolemProjectile", 8, 0.10f, Animation.PlayMode.NORMAL, false, null);
+        registerGolemAnimation(GOLEM_SLAM, "GolemSlam", 8, 0.10f, Animation.PlayMode.NORMAL, false, null);
+        registerGolemAnimation(GOLEM_BULLET, " BulletGolem", 4, 0.09f, Animation.PlayMode.LOOP, false, new int[][] {{27, 39, 35, 20}, {26, 24, 56, 44}, {26, 28, 40, 27}, {24, 33, 44, 22}});
+        registerGolemAnimation(GOLEM_SPIKE, " floorSpike", 5, 0.08f, Animation.PlayMode.NORMAL, false, new int[][] {{26, 37, 39, 28}, {30, 25, 32, 35}, {30, 27, 32, 34}, {22, 27, 36, 35}, {27, 24, 31, 44}});
+    }
+
     public void init() {
         registerPlayerAssets();
+        registerGolemAssets();
         registerPixelRegion(SNOW_GROUND, WINTER_TILESET, 78, 1000, 450, 373);
         registerPixelRegion(SNOW_PLATFORM, WINTER_TILESET, 155, 737, 205, 216);
         registerPixelRegion(SNOW_LEDGE, WINTER_TILESET, 252, 639, 216, 81);

@@ -27,8 +27,16 @@ public class Platform extends GameObject {
         return oneWay;
     }
 
+    @Override
     public Rectangle getCoreHitbox() {
-        return new Rectangle(x, y, width, height);
+        float topOffset = oneWay ? height * 0.30f : height * 0.10f;
+
+        return new Rectangle(
+            x,
+            y,
+            width,
+            height - topOffset
+        );
     }
 
     @Override
