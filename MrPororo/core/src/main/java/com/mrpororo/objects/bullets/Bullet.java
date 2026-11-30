@@ -3,7 +3,7 @@ package com.mrpororo.objects.bullets;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.Animation;
-import com.mrpororo.objects.patterns.RisingSpikeMovement;
+import com.mrpororo.objects.patterns.bullet.RisingSpikeMovement;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.mrpororo.systems.AssetManager;
 
