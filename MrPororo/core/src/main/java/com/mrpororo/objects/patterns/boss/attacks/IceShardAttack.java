@@ -1,7 +1,7 @@
-package com.mrpororo.objects.patterns;
+package com.mrpororo.objects.patterns.boss.attacks;
 
 import com.badlogic.gdx.math.MathUtils;
-import com.mrpororo.objects.enemies.SnowGolem;
+import com.mrpororo.objects.enemies.SnowGolem;import com.mrpororo.objects.patterns.boss.BossAttackPattern;
 
 public class IceShardAttack extends BossAttackPattern {
     private static final int SHOTS = 6;

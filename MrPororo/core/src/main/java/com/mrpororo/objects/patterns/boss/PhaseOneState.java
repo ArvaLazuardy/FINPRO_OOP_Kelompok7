@@ -1,8 +1,10 @@
-package com.mrpororo.objects.patterns;
+package com.mrpororo.objects.patterns.boss;
 
 import com.badlogic.gdx.graphics.Color;
 import com.mrpororo.objects.enemies.SnowGolem;
-import com.mrpororo.objects.patterns.BossState;
+import com.mrpororo.objects.patterns.boss.attacks.IceShardAttack;
+import com.mrpororo.objects.patterns.boss.attacks.IceSpikeRainAttack;
+import com.mrpororo.objects.patterns.boss.attacks.SlowHomingAttack;
 
 public class PhaseOneState extends BossState {
 

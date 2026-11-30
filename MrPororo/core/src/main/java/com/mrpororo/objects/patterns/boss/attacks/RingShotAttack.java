@@ -1,8 +1,8 @@
-package com.mrpororo.objects.patterns;
+package com.mrpororo.objects.patterns.boss.attacks;
 
 import com.badlogic.gdx.math.MathUtils;
 import com.mrpororo.objects.Player;
-import com.mrpororo.objects.enemies.SnowGolem;
+import com.mrpororo.objects.enemies.SnowGolem;import com.mrpororo.objects.patterns.boss.BossAttackPattern;
 
 // Ring of bullets with a gap so player can doge + 1 parryable bullet
 public class RingShotAttack extends BossAttackPattern {

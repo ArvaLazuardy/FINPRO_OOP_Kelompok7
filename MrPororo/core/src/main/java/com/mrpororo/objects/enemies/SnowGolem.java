@@ -2,8 +2,8 @@ package com.mrpororo.objects.enemies;
 
 import com.badlogic.gdx.graphics.Color;
 import com.mrpororo.objects.Player;
-import com.mrpororo.objects.patterns.BossState;
-import com.mrpororo.objects.patterns.PhaseOneState;
+import com.mrpororo.objects.patterns.boss.BossState;
+import com.mrpororo.objects.patterns.boss.PhaseOneState;
 import com.mrpororo.systems.AssetManager;
 import com.mrpororo.systems.BulletManager;
 

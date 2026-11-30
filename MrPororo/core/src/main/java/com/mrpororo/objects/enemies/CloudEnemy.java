@@ -1,0 +1,78 @@
+package com.mrpororo.objects.enemies;
+
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.math.MathUtils;
+import com.mrpororo.objects.bullets.Bullet;
+import com.mrpororo.objects.patterns.ChaseTargetXMovement;
+import com.mrpororo.objects.patterns.FleeMovement;
+import com.mrpororo.objects.patterns.MinionMovement;
+import com.mrpororo.objects.patterns.bullet.HomingMovement;
+import com.mrpororo.systems.EntityFactory;
+
+public class CloudEnemy extends Minion {
+    private static final float ALIGN_TOLERANCE = 12f;
+    private static final float WINDUP = 0.6f;
+    private static final float FIRE_INTERVAL = 3.5f;
+    private static final int MAX_SHOTS = 3;
+    private static final float LEAVE_DISTANCE = 700f;
+
+    private static final float ORB_SPEED = 130f;
+    private static final float ORB_TURN_RATE = 1.8f;
+    private static final float ORB_LIFETIME = 6f;
+    private static final int ORB_DAMAGE = 10;
+
+    private static final Color IDLE_COLOR = new Color(0.85f, 0.9f, 1f, 1f);
+    private static final Color WINDUP_COLOR = new Color(1f, 0.9f, 0.5f, 1f);
+
+    private final MinionMovement chase = new ChaseTargetXMovement(170f);
+    private final MinionMovement flee = new FleeMovement(255f);
+
+    private float cooldown = 0.8f, windup;
+    private boolean winding;
+    private int shotsFired;
+
+    public CloudEnemy(float x, float y) {
+        super(x, y, 90f, 50f, 20, 10, 170f, IDLE_COLOR);
+        setMovement(chase);
+    }
+
+    @Override
+    public void update(float delta) {
+        super.update(delta); // jalankan strategy yang sedang aktif
+        if (!active || target == null || bulletManager == null) return;
+
+        float dx = (target.getX() + target.getWidth() / 2f) - (x + width / 2f);
+
+        if (shotsFired >= MAX_SHOTS) {               // fase: kabur
+            if (Math.abs(dx) > LEAVE_DISTANCE) destroy();
+            return;
+        }
+
+        if (winding) {                               // fase: windup (diam)
+            windup -= delta;
+            if (windup <= 0f) {
+                fireHoming();
+                winding = false;
+                color = IDLE_COLOR;
+                cooldown = FIRE_INTERVAL;
+                shotsFired++;
+                setMovement(shotsFired >= MAX_SHOTS ? flee : chase);
+            }
+            return;
+        }
+
+        cooldown -= delta;                           // fase: kejar x player
+        if (cooldown <= 0f && Math.abs(dx) <= ALIGN_TOLERANCE) {
+            winding = true;
+            windup = WINDUP;
+            color = WINDUP_COLOR;
+            setMovement(null);                       // berhenti dulu
+        }
+    }
+
+    private void fireHoming() {
+        Bullet orb = EntityFactory.createEnemyBullet(bulletManager,
+            x + width / 2f - 13f, y - 20f, 0f, -ORB_SPEED, ORB_DAMAGE, true, 26f, 26f);
+        orb.setMovementPattern(new HomingMovement(target, ORB_SPEED, ORB_TURN_RATE, ORB_LIFETIME));
+    }
+}

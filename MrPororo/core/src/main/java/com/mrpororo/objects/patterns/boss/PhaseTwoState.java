@@ -1,6 +1,7 @@
-package com.mrpororo.objects.patterns;
+package com.mrpororo.objects.patterns.boss;
 
 import com.badlogic.gdx.graphics.Color;
+import com.mrpororo.objects.patterns.boss.attacks.*;
 
 
 public class PhaseTwoState extends BossState {
