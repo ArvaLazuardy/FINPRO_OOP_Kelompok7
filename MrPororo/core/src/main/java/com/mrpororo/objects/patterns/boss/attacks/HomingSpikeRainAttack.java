@@ -1,9 +1,9 @@
-package com.mrpororo.objects.patterns;
+package com.mrpororo.objects.patterns.boss.attacks;
 
 import com.badlogic.gdx.math.MathUtils;
 import com.mrpororo.objects.Player;
 import com.mrpororo.objects.bullets.Bullet;
-import com.mrpororo.objects.enemies.SnowGolem;
+import com.mrpororo.objects.enemies.SnowGolem;import com.mrpororo.objects.patterns.boss.BossAttackPattern;import com.mrpororo.objects.patterns.bullet.TrackingSpikeMovement;
 
 // Homing version of SpikeRainattack
 public class HomingSpikeRainAttack extends BossAttackPattern {

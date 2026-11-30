@@ -9,7 +9,7 @@ import com.mrpororo.systems.AssetManager;
 
 import com.mrpororo.objects.GameObject;
 import com.mrpororo.objects.Collidable;
-import com.mrpororo.objects.patterns.BulletMovementPattern;
+import com.mrpororo.objects.patterns.bullet.BulletMovementPattern;
 
 public class Bullet extends GameObject {
 

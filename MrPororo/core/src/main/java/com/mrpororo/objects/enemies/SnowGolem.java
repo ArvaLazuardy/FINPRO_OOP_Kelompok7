@@ -6,8 +6,8 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.mrpororo.objects.patterns.PhaseTwoState;
 import com.mrpororo.objects.Player;
-import com.mrpororo.objects.patterns.BossState;
-import com.mrpororo.objects.patterns.PhaseOneState;
+import com.mrpororo.objects.patterns.boss.BossState;
+import com.mrpororo.objects.patterns.boss.PhaseOneState;
 import com.mrpororo.systems.AssetManager;
 import com.mrpororo.systems.BulletManager;
 

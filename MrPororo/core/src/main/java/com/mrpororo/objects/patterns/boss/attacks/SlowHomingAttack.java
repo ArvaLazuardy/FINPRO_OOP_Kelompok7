@@ -1,7 +1,7 @@
-package com.mrpororo.objects.patterns;
+package com.mrpororo.objects.patterns.boss.attacks;
 
 import com.mrpororo.objects.bullets.Bullet;
-import com.mrpororo.objects.enemies.SnowGolem;
+import com.mrpororo.objects.enemies.SnowGolem;import com.mrpororo.objects.patterns.boss.BossAttackPattern;import com.mrpororo.objects.patterns.bullet.HomingMovement;
 
 public class SlowHomingAttack extends BossAttackPattern {
     private static final float WINDUP = 0.8f;

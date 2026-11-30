@@ -183,6 +183,7 @@ public class GameScreen implements Screen {
         //  UPDATE!
         SnowGolem boss = level.getBoss();
         if (boss != null) boss.bind(bulletManager, player, level.getWorldWidth(), level.getWorldHeight());
+        level.bind(bulletManager, player); // biar level bisa spawn minion, boss bisa spawn bullet, dll
         level.setEnemyDelta(Math.min(enemyDelta, 1f / 30f));
         level.update(dt);
         player.update(dt, level.getPlatforms(), bulletManager);

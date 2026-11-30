@@ -1,4 +1,4 @@
-package com.mrpororo.objects.patterns;
+package com.mrpororo.objects.patterns.bullet;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.MathUtils;
