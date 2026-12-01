@@ -13,6 +13,8 @@ import com.mrpororo.objects.patterns.bullet.BulletMovementPattern;
 
 public class Bullet extends GameObject {
 
+    private static final float AURA_SCALE = 1.5f;
+
     private BulletType bulletType;
     private int damage;
     private float vx;
@@ -37,7 +39,7 @@ public class Bullet extends GameObject {
         String key = golemVisual == GolemVisual.PROJECTILE
             ? AssetManager.GOLEM_BULLET : AssetManager.GOLEM_SPIKE;
         return AssetManager.getInstance().getAnimation(
-            AssetManager.golemVisualKey(key, golemPhaseTwo, parryable));
+            AssetManager.golemVisualKey(key, golemPhaseTwo, false));
     }
 
     public boolean hasGolemVisual() {
@@ -112,6 +114,20 @@ public class Bullet extends GameObject {
             x += vx * delta;
             y += vy * delta;
         }
+    }
+
+    /** Drawn before all projectile bodies, including the ShapeRenderer fallbacks. */
+    public void renderParryAura(SpriteBatch batch) {
+        if (!active || playerBullet || !isParryable()) return;
+        Animation<TextureRegion> aura = AssetManager.getInstance().getAnimation(AssetManager.PARRYABLE_BULLET_AURA);
+        if (aura == null) return;
+
+        // stateTime belongs to this bullet, advances on enemy delta, and resets in init.
+        TextureRegion frame = aura.getKeyFrame(stateTime);
+        float scale = AURA_SCALE * Math.max(width, height) / Math.max(frame.getRegionWidth(), frame.getRegionHeight());
+        float w = frame.getRegionWidth() * scale;
+        float h = frame.getRegionHeight() * scale;
+        batch.draw(frame, x + (width - w) / 2f, y + (height - h) / 2f, w, h);
     }
 
     @Override

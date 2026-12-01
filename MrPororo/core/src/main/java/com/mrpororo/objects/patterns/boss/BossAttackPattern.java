@@ -14,10 +14,6 @@ public abstract class BossAttackPattern {
 
     private static final Color ICE_COLOR = new Color(0.55f, 0.9f, 1f, 1f);
 
-    //ARVA NOTICE ME!! (PARRY) INI WARNA PROJECTILE PARRY
-    // BOLEH GANTI PARRYABLE ATTACK DI SINI. ATAU BIKIN SENDIRI BISA. HHE
-    private static final Color PARRY_COLOR = Color.PINK;
-
     protected float timer;
     protected boolean finished;
     private final float cooldownAfter;
@@ -58,7 +54,7 @@ public abstract class BossAttackPattern {
         if (visual == Bullet.GolemVisual.PROJECTILE) boss.playAnimation(AssetManager.GOLEM_PROJECTILE);
         b.setWidth(w);
         b.setHeight(h);
-        b.setColor(parryable ? PARRY_COLOR : ICE_COLOR);
+        b.setColor(ICE_COLOR);
         return b;
     }
 

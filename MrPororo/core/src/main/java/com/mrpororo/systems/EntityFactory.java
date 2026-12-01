@@ -14,7 +14,6 @@ public final class EntityFactory {
     /** Satu pintu untuk peluru musuh non-boss. Boss pun bisa pindah ke sini nanti. */
     public static final float ENEMY_PARRY_CHANCE = 0.25f;
     private static final Color ENEMY_BULLET_COLOR = new Color(0.55f, 0.9f, 1f, 1f);
-    private static final Color PARRY_BULLET_COLOR = Color.PINK;
 
 
     public static Player createPlayer(float x, float y) {
@@ -58,7 +57,7 @@ public final class EntityFactory {
         Bullet b = bm.spawnEnemyBullet(x, y, vx, vy, damage, parryable);
         b.setWidth(w);
         b.setHeight(h);
-        b.setColor(parryable ? PARRY_BULLET_COLOR : ENEMY_BULLET_COLOR);
+        b.setColor(ENEMY_BULLET_COLOR);
         return b;
     }
 }

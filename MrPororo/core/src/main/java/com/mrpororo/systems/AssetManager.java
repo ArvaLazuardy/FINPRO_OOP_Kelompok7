@@ -20,6 +20,7 @@ public class AssetManager {
     public static final String SNOW_TREE_MIDDLE = "snow_tree_middle";
     public static final String SNOW_TREE_RIGHT = "snow_tree_right";
 
+    public static final String PARRYABLE_BULLET_AURA = "parryable_bullet_aura";
     public static final String PARRY_START = "parry_start";
     public static final String PARRY_START_V2 = "parry_start_v2";
     public static final String PARRY_SUCCESS = "parry_success";
@@ -349,7 +350,28 @@ public class AssetManager {
         registerPixelRegion(path, path, 0, 0, 90, 90);
     }
 
+    private void registerParryableBulletAura() {
+        Texture sheet = loadTexture("Six-frame expanding pink aura rings-forparries.png");
+        if (sheet == null) return;
+
+        // Center each ring independently. A little extra padding on the early
+        // frames preserves the expansion while keeping the smallest ring visible.
+        TextureRegion[] rings = {
+            new TextureRegion(sheet, 135, 321, 104, 104),
+            new TextureRegion(sheet, 451, 278, 190, 190),
+            new TextureRegion(sheet, 780, 262, 226, 226),
+            new TextureRegion(sheet, 1122, 240, 258, 258),
+            new TextureRegion(sheet, 1473, 234, 272, 272),
+            new TextureRegion(sheet, 1843, 236, 268, 268)
+        };
+        Animation<TextureRegion> aura = new Animation<>(0.10f, rings);
+        aura.setPlayMode(Animation.PlayMode.LOOP); // LOOP or LOOP_PINGPONG
+        animationMap.put(PARRYABLE_BULLET_AURA, aura);
+        registerRegion(PARRYABLE_BULLET_AURA, rings[0]);
+    }
+
     public void init() {
+        registerParryableBulletAura();
         registerSnowTiles();
         registerAnimationFromFiles(CLOUD_SHOOT, "Awan/The storm cloud monster contin/",
             "Shoot", 9, 0.6f / 9f, Animation.PlayMode.NORMAL);

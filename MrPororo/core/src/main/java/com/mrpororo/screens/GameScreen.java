@@ -318,6 +318,10 @@ public class GameScreen implements Screen {
 
         level.render(batch, shapeRenderer); // level mengurus begin/end sendiri
 
+        batch.begin();
+        for (Bullet bullet : bulletManager.getActiveEnemyBullets()) bullet.renderParryAura(batch);
+        batch.end();
+
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
         if (!player.hasVisual()) player.render(shapeRenderer);
         drawPlayerHealth();
