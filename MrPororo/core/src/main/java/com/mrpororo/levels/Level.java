@@ -4,7 +4,10 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.mrpororo.objects.Platform;
+import com.mrpororo.objects.Player;
 import com.mrpororo.objects.enemies.SnowGolem;
+import com.mrpororo.objects.enemies.Enemy;
+import com.mrpororo.systems.BulletManager;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -21,6 +24,13 @@ public abstract class Level {
     protected float spawnY = 140f;
 
     protected float enemyDelta;
+    protected BulletManager bulletManager;
+    protected Player player;
+
+    public void bind(BulletManager bulletManager, Player player) {
+        this.bulletManager = bulletManager;
+        this.player = player;
+    }
 
     public abstract void load();
     protected void resetLevel() {
@@ -55,4 +65,10 @@ public abstract class Level {
 
     public void setEnemyDelta(float enemyDelta) { this.enemyDelta = enemyDelta; }
     public SnowGolem getBoss() { return null; } // di-override TestLevel & BossLevel
+
+    /** Boss/Test already expose their boss. RunGunLevel can override this for minions later. */
+    public List<? extends Enemy> getEnemies() {
+        SnowGolem boss = getBoss();
+        return boss == null ? Collections.emptyList() : Collections.singletonList(boss);
+    }
 }

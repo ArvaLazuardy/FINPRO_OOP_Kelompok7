@@ -15,12 +15,14 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.mrpororo.Main;
 import com.mrpororo.levels.Level;
+import com.mrpororo.levels.BossLevel;
 import com.mrpororo.levels.RunGunLevel;
 import com.mrpororo.objects.Player;
 import com.mrpororo.objects.bullets.Bullet;
 import com.mrpororo.systems.*;
 import com.mrpororo.ui.FreezeOverlayRenderer;
 import com.mrpororo.ui.GameHUD;
+import com.mrpororo.ui.LeaderboardPanel;
 import com.mrpororo.objects.enemies.SnowGolem;
 
 public class GameScreen implements Screen {
@@ -45,6 +47,11 @@ public class GameScreen implements Screen {
 
     private final LevelManager levelManager;
     private Player player;
+
+    private final RunTimer runTimer = new RunTimer();
+    private final LeaderboardPanel leaderboardPanel = new LeaderboardPanel();
+    private boolean rankedRun;
+    private boolean paused;
 
     private final GameHUD hud;
     private final FreezeOverlayRenderer freezeOverlay;
@@ -81,15 +88,43 @@ public class GameScreen implements Screen {
 
     @Override
     public void show() {
-        loadLevel(LevelManager.LevelType.TEST); // ganti ke RUN_GUN / BOSS sesuai kebutuhan
+        // Keep practice as the development default; use startRankedRun() here for release.
+        loadPracticeLevel(LevelManager.LevelType.TEST);
+    }
+
+    private void startRankedRun() {
+        leaderboardPanel.close();
+        loadLevel(LevelManager.LevelType.RUN_GUN);
+        runTimer.start();
+        rankedRun = true;
+    }
+
+    private void loadPracticeLevel(LevelManager.LevelType type) {
+        runTimer.stop();
+        rankedRun = false;
+        loadLevel(type);
     }
 
     private void loadLevel(LevelManager.LevelType type) {
         levelManager.load(type);
-        respawnPlayer();
+        resetLevelState();
+    }
+
+    private void resetLevelState() {
+        stopAbilityEffects();
         parrySystem.reset();
-        timeManager.reset();
         bulletManager.clear();
+        collisionReferee.reset();
+        parryAnimationTime = 0f;
+        parrySuccessTime = 0f;
+        parrySuccessPlaying = false;
+        respawnPlayer();
+    }
+
+    private void stopAbilityEffects() {
+        SoundManager.getInstance().stopParry();
+        if (timeManager.isFrozen()) SoundManager.getInstance().stopFreezeAudio();
+        timeManager.reset();
     }
 
     private void respawnPlayer() {
@@ -102,15 +137,48 @@ public class GameScreen implements Screen {
 
     @Override
     public void render(float delta) {
-        float dt = Math.min(delta, 1f / 30f);
+        if (paused) return;
+        if (leaderboardPanel.isOpen()) {
+            if (leaderboardPanel.canLeave() && Gdx.input.isKeyJustPressed(Input.Keys.R)) {
+                startRankedRun();
+                renderWorld();
+                return;
+            } else {
+                leaderboardPanel.render();
+                return;
+            }
+        }
+        float dt = Math.max(0f, Math.min(delta, 1f / 30f));
+        handleDebugKeys();
+        if (leaderboardPanel.isOpen()) {
+            leaderboardPanel.render();
+            return;
+        }
         Level level = levelManager.getCurrentLevel();
 
-        handleDebugKeys();
+        if (player.isDestroyed() || level.isCompleted()) {
+            if (player.isDestroyed()) player.updateDeathAnimation(dt);
+            renderWorld();
+            return;
+        }
 
-        boolean wasFrozen = timeManager.isFrozen();
-        float enemyDelta = timeManager.getEnemyDelta(delta);
-        timeManager.update(dt);
+        // The boss is no longer a collision target; let the death animation
+        // finish safely before marking the final level complete.
+        if (level instanceof BossLevel && level.getBoss() != null && level.getBoss().isDead()) {
+            stopAbilityEffects();
+            parrySystem.reset();
+            parrySuccessPlaying = false;
+            bulletManager.clear();
+            level.update(dt);
+            renderWorld();
+            return;
+        }
+
+        boolean wasParrying = parrySystem.isParryActive();
         parrySystem.update(dt);
+        collisionReferee.update(dt);
+
+        if (parrySystem.isParryActive()) parryAnimationTime += dt;
         if (parrySuccessPlaying) {
             parrySuccessTime += dt;
             Animation<TextureRegion> successAnim = AssetManager.getInstance().getAnimation(parrySuccessKey);
@@ -119,16 +187,22 @@ public class GameScreen implements Screen {
             }
         }
 
-        if (wasFrozen && !timeManager.isFrozen()) SoundManager.getInstance().stopFreezeAudio();
-
-        if (Gdx.input.isKeyJustPressed(Input.Keys.F)) {
-            if (parrySystem.beginParry()) SoundManager.getInstance().startParry();
+        if (Gdx.input.isKeyJustPressed(Input.Keys.F) && parrySystem.beginParry()) {
+            parryAnimationTime = 0f;
+            parrySuccessPlaying = false;
+            SoundManager.getInstance().startParry();
         }
 
         if (Gdx.input.isKeyJustPressed(Input.Keys.Q) && parrySystem.isMeterFull() && timeManager.activateFreeze()) {
             parrySystem.consumeFullMeter();
+            runTimer.registerFreeze();
             SoundManager.getInstance().startFreezeAudio();
         }
+
+        boolean frozenThisFrame = timeManager.isFrozen();
+        // Count real frame time, excluding at most the remaining freeze duration.
+        runTimer.update(delta, timeManager.getRemainingTime());
+        float enemyDelta = timeManager.getEnemyDelta(dt);
 
         // NOTICE ME SENPAI!
         // DUMMY INI GW NONAKTIFIN DULU YH BUAT TEST ATTACK PATTERN.
@@ -147,14 +221,13 @@ public class GameScreen implements Screen {
         //  UPDATE!
         SnowGolem boss = level.getBoss();
         if (boss != null) boss.bind(bulletManager, player, level.getWorldWidth(), level.getWorldHeight());
+        level.bind(bulletManager, player); // biar level bisa spawn minion, boss bisa spawn bullet, dll
         level.setEnemyDelta(Math.min(enemyDelta, 1f / 30f));
         level.update(dt);
-        player.update(dt, level.getPlatforms());
-//        parrySystem.update(delta);
-//        timeManager.update(delta);
-
-        bulletManager.update(delta, enemyDelta, level.getWorldWidth(), level.getWorldHeight());
+        player.update(dt, level.getPlatforms(), bulletManager);
+        bulletManager.update(dt, enemyDelta, level.getWorldWidth(), level.getWorldHeight());
         if (collisionReferee.resolveParries(player.getParryHitbox(), bulletManager.getActiveEnemyBullets(), parrySystem)) {
+            runTimer.registerParry();
             parryAnimationTime = 0f;
             parrySuccessTime = 0f;
             parrySuccessPlaying = true;
@@ -162,17 +235,47 @@ public class GameScreen implements Screen {
         }
 
         collisionReferee.resolvePlayerHits(player, bulletManager.getActiveEnemyBullets());
+        if (!player.isDestroyed()) {
+            // Includes SnowGolem and, later, every minion returned by Level.getEnemies().
+            collisionReferee.resolveEnemyHits(bulletManager.getActivePlayerBullets(), level.getEnemies());
+            collisionReferee.resolveEnemyContact(player, level.getEnemies());
+        }
         bulletManager.cleanup(level.getWorldWidth(), level.getWorldHeight());
 
-        if (player.getY() < -200f) respawnPlayer(); // jatuh keluar dunia
+        timeManager.update(Math.max(0f, delta));
+        if (frozenThisFrame && !timeManager.isFrozen()) SoundManager.getInstance().stopFreezeAudio();
+
+        if (player.isDestroyed()) {
+            runTimer.stop();
+            stopAbilityEffects();
+            parrySuccessPlaying = false;
+            renderWorld();
+            return;
+        }
+
+        if (!player.isDestroyed() && player.getY() < -200f) {
+            respawnPlayer();
+            collisionReferee.reset();
+        } // jatuh keluar dunia
 
         if (level instanceof RunGunLevel) {
             ((RunGunLevel) level).checkFinish(player.getX());
         }
+        // Detect a lethal hit this frame rather than waiting for another update.
+        if (levelManager.getCurrentType() == LevelManager.LevelType.BOSS
+            && boss != null && boss.isDead()) level.complete();
+
         if (level.isCompleted()) {
+            if (levelManager.getCurrentType() == LevelManager.LevelType.BOSS) {
+                runTimer.stop();
+                stopAbilityEffects();
+                leaderboardPanel.open(rankedRun ? runTimer : null);
+                leaderboardPanel.render();
+                return;
+            }
             LevelManager.LevelType before = levelManager.getCurrentType();
             levelManager.nextLevel();
-            if (levelManager.getCurrentType() != before) respawnPlayer(); // hanya jika level benar-benar berganti
+            if (levelManager.getCurrentType() != before) resetLevelState();
             level = levelManager.getCurrentLevel();
         }
 
@@ -215,21 +318,45 @@ public class GameScreen implements Screen {
 
         level.render(batch, shapeRenderer); // level mengurus begin/end sendiri
 
+        batch.begin();
+        for (Bullet bullet : bulletManager.getActiveEnemyBullets()) bullet.renderParryAura(batch);
+        batch.end();
+
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
-        player.render(shapeRenderer);
+        if (!player.hasVisual()) player.render(shapeRenderer);
         drawPlayerHealth();
 
         for (Bullet bullet : bulletManager.getActiveEnemyBullets()) {
-            if (bullet.isDestroyed()) continue;
+            if (bullet.isDestroyed() || bullet.hasGolemVisual()) continue;
             shapeRenderer.setColor(bullet.getColor());
             shapeRenderer.rect(bullet.getX(), bullet.getY(), bullet.getWidth(), bullet.getHeight());
         }
 
+        boolean hasBulletSprite = AssetManager.getInstance().getRegion(AssetManager.PLAYER_BULLET) != null;
+        if (!hasBulletSprite) {
+            for (Bullet bullet : bulletManager.getActivePlayerBullets()) {
+                if (!bullet.isDestroyed()) bullet.render(shapeRenderer);
+            }
+        }
+
         shapeRenderer.end();
+
+        batch.begin();
+        player.render(batch);
+        for (Bullet bullet : bulletManager.getActiveEnemyBullets()) {
+            if (!bullet.isDestroyed() && bullet.hasGolemVisual()) bullet.render(batch);
+        }
+        if (hasBulletSprite) {
+            for (Bullet bullet : bulletManager.getActivePlayerBullets()) {
+                if (!bullet.isDestroyed()) bullet.render(batch);
+            }
+        }
+        batch.end();
         renderParrySprite();
 
         hud.render(batch, shapeRenderer, player, parrySystem, timeManager, levelManager.getCurrentType().name());
         freezeOverlay.render(shapeRenderer, timeManager.isFrozen(), timeManager.getRemainingTime());
+        if (rankedRun) leaderboardPanel.renderTimer(runTimer, timeManager.isFrozen());
     }
 
     private void renderParrySprite() {
@@ -257,25 +384,37 @@ public class GameScreen implements Screen {
     }
 
     private void handleDebugKeys() {
-        if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_1)) loadLevel(LevelManager.LevelType.TEST);
-        if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_2)) loadLevel(LevelManager.LevelType.RUN_GUN);
-        if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_3)) loadLevel(LevelManager.LevelType.BOSS);
-        if (Gdx.input.isKeyJustPressed(Input.Keys.R)) respawnPlayer();
+        if (Gdx.input.isKeyJustPressed(Input.Keys.N)) { startRankedRun(); return; }
+        if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_1)) { loadPracticeLevel(LevelManager.LevelType.TEST); return; }
+        if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_2)) { loadPracticeLevel(LevelManager.LevelType.RUN_GUN); return; }
+        if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_3)) { loadPracticeLevel(LevelManager.LevelType.BOSS); return; }
+        if (Gdx.input.isKeyJustPressed(Input.Keys.R)) {
+            if (rankedRun) startRankedRun();
+            else loadPracticeLevel(levelManager.getCurrentType());
+            return;
+        }
+        if (!rankedRun && Gdx.input.isKeyJustPressed(Input.Keys.L)) {
+            stopAbilityEffects();
+            leaderboardPanel.open(null);
+        }
     }
 
     @Override
     public void resize(int width, int height) {
         viewport.update(width, height, true);
+        leaderboardPanel.resize(width, height);
         updateCamera();
     }
 
-    @Override public void pause()  { levelManager.getCurrentLevel().pause(); }
-    @Override public void resume() { levelManager.getCurrentLevel().resume(); }
+    @Override public void pause()  { paused = true; levelManager.getCurrentLevel().pause(); }
+    @Override public void resume() { paused = false; levelManager.getCurrentLevel().resume(); }
     @Override public void hide()   { }
 
     @Override
     public void dispose() {
+        stopAbilityEffects();
         levelManager.dispose();
+        leaderboardPanel.dispose();
         hud.dispose();
         freezeOverlay.dispose();
         batch.dispose();
