@@ -44,7 +44,7 @@ public class HomingSpikeRainAttack extends BossAttackPattern {
         // NOTICE ME (PARRY)! parryable di-roll per spike, sama seperti Spike Rain phase 1.
         Bullet b = spawnBullet(boss, x, y, 0f, 0f, DAMAGE, rollParryable(), w, h, Bullet.GolemVisual.FALLING_SPIKE);
         b.setMovementPattern(new TrackingSpikeMovement(
-            p, HOVER, LOCK, TRACK_SPEED, FALL_SPEED, boss.getGroundY(), boss.getWorldWidth()));
+            p, HOVER, LOCK, TRACK_SPEED, FALL_SPEED, boss::getGroundY, boss.getWorldWidth()));
     }
 
     //DEBUG

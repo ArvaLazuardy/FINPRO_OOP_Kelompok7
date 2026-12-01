@@ -34,7 +34,7 @@ public class IceSpikeRainAttack extends BossAttackPattern {
         float y = boss.getWorldHeight() - h - 20f;
         // NOTICE ME (PARRY)! this SPIKE PARRYABLE STATE IS  ROLLED!
         Bullet b = spawnBullet(boss, x, y, 0f, 0f, DAMAGE, rollParryable(), w, h, Bullet.GolemVisual.FALLING_SPIKE);
-        b.setMovementPattern(new FallingSpikeMovement(HOVER, FALL_SPEED, boss.getGroundY()));
+        b.setMovementPattern(new FallingSpikeMovement(HOVER, FALL_SPEED, boss.getGroundY(x + w / 2f)));
     }
 
     //DEBUG

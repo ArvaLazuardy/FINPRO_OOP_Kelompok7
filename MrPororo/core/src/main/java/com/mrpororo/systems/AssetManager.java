@@ -37,6 +37,8 @@ public class AssetManager {
     public static final String PLAYER_DYING = "player_dying";
     public static final String PLAYER_BULLET = "player_bullet";
 
+    public static final String CLOUD_SHOOT = "cloud_shoot";
+
     public static final String GOLEM_IDLE = "golem_idle";
     public static final String GOLEM_WALK = "golem_walk";
     public static final String GOLEM_JUMP = "golem_jump";
@@ -331,7 +333,26 @@ public class AssetManager {
         registerGolemAnimation(GOLEM_SPIKE, " floorSpike", 5, 0.08f, Animation.PlayMode.NORMAL, false, new int[][] {{26, 37, 39, 28}, {30, 25, 32, 35}, {30, 27, 32, 34}, {22, 27, 36, 35}, {27, 24, 31, 44}});
     }
 
+    private void registerSnowTiles() {
+        for (int row = 1; row <= 4; row++) {
+            for (int col = 1; col <= 5; col++) {
+                registerSnowTile("block/r" + row + "_c" + col + ".png");
+            }
+        }
+        for (int col = 1; col <= 4; col++) {
+            if (col == 2 || col == 3) registerSnowTile("steps/r1_c" + col + ".png");
+            registerSnowTile("steps/r2_c" + col + ".png");
+        }
+    }
+
+    private void registerSnowTile(String path) {
+        registerPixelRegion(path, path, 0, 0, 90, 90);
+    }
+
     public void init() {
+        registerSnowTiles();
+        registerAnimationFromFiles(CLOUD_SHOOT, "Awan/The storm cloud monster contin/",
+            "Shoot", 9, 0.6f / 9f, Animation.PlayMode.NORMAL);
         registerPlayerAssets();
         registerGolemAssets();
         registerPixelRegion(SNOW_GROUND, WINTER_TILESET, 78, 1000, 450, 373);

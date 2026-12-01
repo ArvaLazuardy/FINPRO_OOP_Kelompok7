@@ -7,6 +7,7 @@ import com.mrpororo.objects.patterns.minion.PatrolMovement;
 import com.mrpororo.systems.EntityFactory;
 
 public class PatrolEnemy extends Minion {
+    public static final float WIDTH = 40f;
     private static final float SHOOT_INTERVAL = 2.0f;
     private static final float SHOOT_RANGE = 520f;
     private static final float BULLET_SPEED = 220f;
@@ -15,7 +16,7 @@ public class PatrolEnemy extends Minion {
     private float shootTimer = SHOOT_INTERVAL;
 
     public PatrolEnemy(float x, float y, float leftBound, float rightBound) {
-        super(x, y, 40f, 48f, 30, 10, 70f, new Color(0.9f, 0.4f, 0.2f, 1f));
+        super(x, y, WIDTH, 48f, 30, 10, 70f, new Color(0.9f, 0.4f, 0.2f, 1f));
         setMovement(new PatrolMovement(leftBound, rightBound));
     }
 

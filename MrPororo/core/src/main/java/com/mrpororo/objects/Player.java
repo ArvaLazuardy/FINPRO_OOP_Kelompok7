@@ -79,7 +79,7 @@ public class Player extends GameObject {
         moving = left != right;
         if (moving) {
             facingRight = right;
-            x += (facingRight ? speed : -speed) * delta;
+            moveHorizontally((facingRight ? speed : -speed) * delta, platforms);
         }
         movementAnimationTime = wasMoving == moving ? movementAnimationTime + delta : 0f;
 
@@ -106,16 +106,8 @@ public class Player extends GameObject {
         isGrounded = false;
         if (platforms == null) {
             if (y <= LEGACY_FLOOR_Y) land(LEGACY_FLOOR_Y);
-        } else if (velocityY <= 0f) {
-            for (Platform p : platforms) {
-                Rectangle r = p.getCoreHitbox();
-                float top = r.y + r.height;
-                boolean overlapX = x + width > r.x && x < r.x + r.width;
-                if (overlapX && prevY >= top - 0.01f && y <= top) {
-                    land(top);
-                    break;
-                }
-            }
+        } else {
+            resolveVerticalMove(prevY, platforms);
         }
         if (!isGrounded) {
             if (wasGrounded) jumpAnimationTime = 0f;
@@ -144,6 +136,42 @@ public class Player extends GameObject {
             SoundManager.getInstance().playPlayerShoot();
             shootTimer = SHOOT_COOLDOWN;
             shootAnimationRemaining = SHOOT_ANIMATION_DURATION;
+        }
+    }
+
+    // Terrain uses the full movement body. Rolling only changes the combat hitbox.
+    private void moveHorizontally(float dx, List<Platform> platforms) {
+        float nextX = x + dx;
+        if (platforms != null) {
+            for (Platform p : platforms) {
+                if (p.isOneWay() || y >= p.getSurfaceY() || y + height <= p.getY()) continue;
+                float left = p.getX();
+                float right = left + p.getWidth();
+                if (dx > 0 && x + width <= left) nextX = Math.min(nextX, left - width);
+                if (dx < 0 && x >= right) nextX = Math.max(nextX, right);
+            }
+        }
+        x = nextX;
+    }
+
+    private void resolveVerticalMove(float prevY, List<Platform> platforms) {
+        boolean falling = velocityY <= 0f;
+        float landing = Float.NEGATIVE_INFINITY;
+        float ceiling = Float.POSITIVE_INFINITY;
+        for (Platform p : platforms) {
+            if (x + width <= p.getX() || x >= p.getX() + p.getWidth()) continue;
+            float top = p.getSurfaceY();
+            if (falling && prevY >= top - 0.01f && y <= top) {
+                landing = Math.max(landing, top);
+            } else if (!falling && !p.isOneWay() && prevY + height <= p.getY()
+                       && y + height >= p.getY()) {
+                ceiling = Math.min(ceiling, p.getY());
+            }
+        }
+        if (landing != Float.NEGATIVE_INFINITY) land(landing);
+        if (ceiling != Float.POSITIVE_INFINITY) {
+            y = ceiling - height;
+            velocityY = 0f;
         }
     }
 

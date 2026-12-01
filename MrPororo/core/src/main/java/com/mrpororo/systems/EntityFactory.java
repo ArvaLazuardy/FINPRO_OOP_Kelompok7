@@ -39,6 +39,10 @@ public final class EntityFactory {
             AssetManager.SNOW_LEDGE.equals(spriteKey));
     }
 
+    public static Platform createTerrainPlatform(float x, float y, float width, float height, boolean oneWay) {
+        return new Platform(x, y, width, height, oneWay);
+    }
+
     public static Bullet createBullet() {
         return new Bullet(); // called only when an object pool has no free bullets
     }

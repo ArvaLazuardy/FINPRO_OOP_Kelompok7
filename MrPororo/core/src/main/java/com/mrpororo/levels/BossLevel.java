@@ -1,36 +1,36 @@
 package com.mrpororo.levels;
 
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.mrpororo.objects.Platform;
 import com.mrpororo.objects.enemies.SnowGolem;
-import com.mrpororo.systems.AssetManager;
 import com.mrpororo.systems.EntityFactory;
 
 public class BossLevel extends Level {
 
-    private static final float GROUND_TOP = 94f;
+    private SnowTerrain terrain;
 
     private SnowGolem boss;
 
     @Override
     public void load() {
         resetLevel();
-        worldWidth = 960f;
-        spawnX = 85f;
-        spawnY = 145f;
+        terrain = new SnowTerrain(platforms);
+        // Tread boundaries line up with the 96-unit floor-spike lanes.
+        Platform start = terrain.ground(6, 96);
+        terrain.ground(3, 80);
+        terrain.ground(9, 64);
+        terrain.ground(3, 80);
+        Platform shelf = terrain.ground(9, 96);
+        terrain.ledge(12, 4, 184);
+        terrain.prepareTiles();
 
-        for (int x = 0; x < 960; x += 240) {
-            platforms.add(EntityFactory.createPlatform(x, 0f, 240f, 94f, AssetManager.SNOW_GROUND));
-        }
-        platforms.add(EntityFactory.createPlatform(245f, 185f, 160f, 24f, AssetManager.SNOW_LEDGE));
-        platforms.add(EntityFactory.createPlatform(535f, 185f, 160f, 24f, AssetManager.SNOW_LEDGE));
-
-        // Boss placeholder: diam di kanan, berdiri di atas tanah
-        boss = EntityFactory.createBoss(720f, GROUND_TOP);
+        worldWidth = terrain.width();
+        spawnX = 64f;
+        spawnY = start.getSurfaceY();
+        boss = EntityFactory.createBoss(shelf.getX() + 48f, shelf.getSurfaceY());
+        boss.setGroundSurface(terrain::groundAt);
     }
 
     @Override
@@ -51,7 +51,7 @@ public class BossLevel extends Level {
     @Override
     public void render(SpriteBatch batch, ShapeRenderer renderer) {
         batch.begin();
-        for (Platform p : platforms) p.render(batch);
+        terrain.render(batch);
         if (boss != null && boss.hasVisual()) boss.render(batch);
         batch.end();
 

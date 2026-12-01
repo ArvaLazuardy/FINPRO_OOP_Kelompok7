@@ -15,7 +15,6 @@ public class FloorSpikeAttack extends BossAttackPattern {
     private static final int COLUMNS = 10;
     private static final float SPIKE_GAP = 8f;
     private static final float STUB_HEIGHT = 14f;
-    // max height MUST BE <  platform-height (BossLevel: ledge y=185, ground top=94 -> 94+90=184).
     private static final float SPIKE_HEIGHT = 90f;
     private static final int DAMAGE = 30;         // MEGA DAMAGE (player maxHealth = 100)
 
@@ -46,10 +45,11 @@ public class FloorSpikeAttack extends BossAttackPattern {
     private void spawnAllSpikes(SnowGolem boss) {
         float colW = boss.getWorldWidth() / COLUMNS;
         float w = colW - SPIKE_GAP;
-        float g = boss.getGroundY();
 
         for (int i = 0; i < COLUMNS; i++) {
             float x = i * colW + SPIKE_GAP / 2f;
+            float g = boss.getGroundY(x + w / 2f);
+            if (Float.isNaN(g)) continue;
             // NOTICE ME (PARRY)! Floor spike = hazard lingkungan, SELALU non-parryable.
             Bullet b = spawnBullet(boss, x, g, 0f, 0f, DAMAGE, false, w, STUB_HEIGHT, Bullet.GolemVisual.FLOOR_SPIKE);
             b.setHarmless(true);

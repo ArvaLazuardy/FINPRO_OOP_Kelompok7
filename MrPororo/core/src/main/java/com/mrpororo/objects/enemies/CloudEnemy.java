@@ -1,6 +1,9 @@
 package com.mrpororo.objects.enemies;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.mrpororo.systems.AssetManager;
 import com.badlogic.gdx.math.MathUtils;
 import com.mrpororo.objects.bullets.Bullet;
 import com.mrpororo.objects.patterns.ChaseTargetXMovement;
@@ -34,6 +37,7 @@ public class CloudEnemy extends Minion {
     public CloudEnemy(float x, float y) {
         super(x, y, 90f, 50f, 20, 10, 170f, IDLE_COLOR);
         setMovement(chase);
+        setAnimation(AssetManager.getInstance().getAnimation(AssetManager.CLOUD_SHOOT));
     }
 
     @Override
@@ -68,6 +72,15 @@ public class CloudEnemy extends Minion {
             color = WINDUP_COLOR;
             setMovement(null);                       // berhenti dulu
         }
+    }
+
+    @Override
+    public void render(SpriteBatch batch) {
+        if (!active || animation == null) return;
+        TextureRegion frame = animation.getKeyFrame(winding ? WINDUP - windup : 0f, false);
+        // The body is centered inside a padded 68px frame; lightning extends below it.
+        float size = height * 68f / 40f;
+        batch.draw(frame, x + (width - size) / 2f, y + (height - size) / 2f, size, size);
     }
 
     private void fireHoming() {

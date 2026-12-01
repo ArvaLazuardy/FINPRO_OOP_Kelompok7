@@ -28,7 +28,12 @@ public class SnowGolem extends Enemy {
     private float worldWidth = 960f;
     private float worldHeight = 540f;
 
-    private static final float VISUAL_Y_OFFSET = -28f;
+    @FunctionalInterface
+    public interface GroundSurface {
+        float heightAt(float x);
+    }
+
+    private GroundSurface groundSurface;
 
     public SnowGolem(float x, float y) {
         super(x, y, 200f, 300f, 1200, 20, 0f, Color.CYAN);
@@ -92,6 +97,14 @@ public class SnowGolem extends Enemy {
     /** Boss span dengan y = perm. tanah,
      *  y boss = tinggi tanah. */
     public float getGroundY() { return y; }
+
+    public void setGroundSurface(GroundSurface groundSurface) {
+        this.groundSurface = groundSurface;
+    }
+
+    public float getGroundY(float worldX) {
+        return groundSurface == null ? y : groundSurface.heightAt(worldX);
+    }
     /** Titik keluar proyektil (sisi kiri badan boss). */
     public float getShootX() { return x - 10f; }
 
@@ -149,10 +162,16 @@ public class SnowGolem extends Enemy {
         // compensating for the transparent border of the 90x84 source frames.
         float sx = width / 62f;
         float sy = height / 57f;
-        float foot = visualKey.equals(AssetManager.GOLEM_IDLE) ? 74f : 66f;
-        if (visualKey.equals(AssetManager.GOLEM_DEATH)) foot = 64f;
+        // Source row just below the planted feet in each sequence. Jump frames
+        // share the takeoff baseline so the lift drawn into the animation survives.
+        float foot = switch (visualKey) {
+            case AssetManager.GOLEM_LAND -> 60f;
+            case AssetManager.GOLEM_PROJECTILE, AssetManager.GOLEM_SLAM -> 62f;
+            case AssetManager.GOLEM_DEATH -> 61f;
+            default -> 68f;
+        };
         float drawX = x + width / 2f - 44f * sx;
         float drawY = y - (84f - foot) * sy;
-        batch.draw(frame, drawX, drawY-30f, 90f * sx, 84f * sy);
+        batch.draw(frame, drawX, drawY, 90f * sx, 84f * sy);
     }
 }

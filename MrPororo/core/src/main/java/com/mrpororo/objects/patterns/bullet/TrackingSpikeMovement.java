@@ -2,6 +2,7 @@ package com.mrpororo.objects.patterns.bullet;
 
 import com.badlogic.gdx.math.MathUtils;
 import com.mrpororo.objects.Player;
+import com.mrpororo.objects.enemies.SnowGolem.GroundSurface;
 import com.mrpororo.objects.bullets.Bullet;
 
 /**
@@ -13,16 +14,22 @@ import com.mrpororo.objects.bullets.Bullet;
 public class TrackingSpikeMovement implements BulletMovementPattern {
 
     private final Player target;
-    private final float hoverTime, lockTime, trackSpeed, fallSpeed, groundY, worldWidth;
+    private final float hoverTime, lockTime, trackSpeed, fallSpeed, worldWidth;
+    private final GroundSurface ground;
 
     public TrackingSpikeMovement(Player target, float hoverTime, float lockTime, float trackSpeed,
                                  float fallSpeed, float groundY, float worldWidth) {
+        this(target, hoverTime, lockTime, trackSpeed, fallSpeed, x -> groundY, worldWidth);
+    }
+
+    public TrackingSpikeMovement(Player target, float hoverTime, float lockTime, float trackSpeed,
+                                 float fallSpeed, GroundSurface ground, float worldWidth) {
         this.target = target;
         this.hoverTime = hoverTime;
         this.lockTime = lockTime;
         this.trackSpeed = trackSpeed;
         this.fallSpeed = fallSpeed;
-        this.groundY = groundY;
+        this.ground = ground;
         this.worldWidth = worldWidth;
     }
 
@@ -42,6 +49,6 @@ public class TrackingSpikeMovement implements BulletMovementPattern {
         if (t < hoverTime) return;                 // LOCKED (warning)
 
         b.setY(b.getY() - fallSpeed * delta);      // FALL
-        if (b.getY() <= groundY) b.destroy();
+        if (b.getY() <= ground.heightAt(b.getX() + b.getWidth() / 2f)) b.destroy();
     }
 }

@@ -9,6 +9,7 @@ import com.mrpororo.objects.Player;
 import com.mrpororo.objects.enemies.CloudEnemy;
 import com.mrpororo.objects.enemies.Enemy;
 import com.mrpororo.objects.enemies.Minion;
+import com.mrpororo.objects.enemies.PatrolEnemy;
 import com.mrpororo.systems.AssetManager;
 import com.mrpororo.systems.BulletManager;
 import com.mrpororo.systems.EntityFactory;
@@ -18,17 +19,18 @@ import java.util.Collections;
 import java.util.List;
 
 public class RunGunLevel extends Level {
-    private static final float FINISH_X = 2420f;
-    private static final float GROUND_TOP = 92f;
-    private static final float LEDGE_THICKNESS = 25f;
-    private static final float PATROL_WIDTH = 40f; // lebar PatrolEnemy, supaya tidak keluar ledge
+    private SnowTerrain terrain;
+    private float finishX;
+    private float finishY;
+
+    private static final int[] TREE_COLUMNS = {4, 16, 26, 35, 46, 57, 67, 77};
 
     // Cloud
-    private static final float CLOUD_Y = 330f;
+    private static final float CLOUD_Y = 365f;
     private static final float CLOUD_ENTER_OFFSET = 560f;
     private static final float CLOUD_SPAWN_INTERVAL = 7f;
     private static final int MAX_CLOUDS = 2;
-    private static final float CLOUD_ZONE_START = 600f;
+    private static final float CLOUD_ZONE_START = 640f;
 
     private final List<Minion> minions = new ArrayList<>();
     private float cloudTimer;
@@ -38,43 +40,48 @@ public class RunGunLevel extends Level {
         resetLevel();
         minions.clear();
         cloudTimer = 3f;
-        worldWidth = 2600f;
-        spawnX = 70f;
-        spawnY = 145f;
+        terrain = new SnowTerrain(platforms);
 
-        for (int x = 0; x < 2600; x += 260) {
-            platforms.add(EntityFactory.createPlatform(x, 0f, 260f, GROUND_TOP, AssetManager.SNOW_GROUND));
-        }
-        addLedge(265, 190, 200);
-        addLedge(590, 260, 185);
-        addLedge(950, 180, 210);
-        addLedge(1300, 265, 200);
-        addLedge(1710, 195, 205);
-        addLedge(2070, 260, 180);
+        // Climb out of the starting grove to the first broken ridge.
+        Platform start = terrain.ground(8, 64);
+        terrain.ground(2, 96);
+        terrain.ground(2, 128);
+        addPatrol(terrain.ground(8, 160));
+        terrain.gap(3);
+        terrain.ground(5, 128);
+        terrain.ground(2, 96);
 
-        // Patrol di tanah
-        addGroundPatrol(600f, 450f, 800f);
-        addGroundPatrol(1150f, 1050f, 1250f);
-        addGroundPatrol(1550f, 1450f, 1700f);
-        addGroundPatrol(1950f, 1850f, 2150f);
+        // The riverbed and the optional high route meet again at the second gap.
+        addPatrol(terrain.ground(10, 64));
+        terrain.ground(2, 96);
+        terrain.ground(1, 128);
+        terrain.ground(6, 160);
+        terrain.gap(4);
+        addPatrol(terrain.ground(8, 128));
+        terrain.ground(2, 96);
+        terrain.ground(5, 64);
 
-        // Patrol di ledge (ledge 950,180,210 dan 1710,195,205)
-        addLedgePatrol(950f, 180f, 210f);
-        addLedgePatrol(1710f, 195f, 205f);
+        terrain.ground(2, 96);
+        terrain.ground(2, 128);
+        Platform finish = terrain.ground(10, 160);
+        addPatrol(finish);
+
+        terrain.ledge(24, 4, 240);
+        addPatrol(terrain.ledge(31, 5, 260));
+        terrain.ledge(38, 4, 222);
+        terrain.prepareTiles();
+
+        worldWidth = terrain.width();
+        spawnX = start.getX() + 48f;
+        spawnY = start.getSurfaceY();
+        finishX = finish.getX() + finish.getWidth() - 2 * SnowTerrain.TILE;
+        finishY = finish.getSurfaceY();
     }
 
-    private void addLedge(float x, float y, float width) {
-        platforms.add(EntityFactory.createPlatform(x, y, width, LEDGE_THICKNESS, AssetManager.SNOW_LEDGE));
-    }
-
-    private void addGroundPatrol(float x, float left, float right) {
-        spawn(EntityFactory.createPatrolEnemy(x, GROUND_TOP, left, right));
-    }
-
-    private void addLedgePatrol(float ledgeX, float ledgeY, float ledgeWidth) {
-        spawn(EntityFactory.createPatrolEnemy(
-            ledgeX, ledgeY + LEDGE_THICKNESS,
-            ledgeX, ledgeX + ledgeWidth - PATROL_WIDTH));
+    private void addPatrol(Platform p) {
+        float left = p.getX() + 8f;
+        float right = p.getX() + p.getWidth() - PatrolEnemy.WIDTH - 8f;
+        spawn(EntityFactory.createPatrolEnemy((left + right) / 2f, p.getSurfaceY(), left, right));
     }
 
     /** Satu pintu masuk untuk menambah minion: langsung di-bind kalau dependency sudah ada. */
@@ -102,8 +109,6 @@ public class RunGunLevel extends Level {
             updateCloudSpawner(enemyDelta);
         }
         minions.removeIf(Minion::isDestroyed);
-
-        checkFinish(player.getX());
     }
 
     private void updateCloudSpawner(float dt) {
@@ -112,7 +117,7 @@ public class RunGunLevel extends Level {
         cloudTimer = CLOUD_SPAWN_INTERVAL;
 
         float px = player.getX();
-        if (px <= CLOUD_ZONE_START || px >= FINISH_X - 200f) return;
+        if (px <= CLOUD_ZONE_START || px >= finishX - 200f) return;
 
         int clouds = 0;
         for (Minion m : minions) if (m instanceof CloudEnemy) clouds++;
@@ -137,25 +142,32 @@ public class RunGunLevel extends Level {
         AssetManager assets = AssetManager.getInstance();
         batch.begin();
 
-        for (int i = 0; i < 7; i++) {
+        for (int i = 0; i < TREE_COLUMNS.length; i++) {
             String key = i % 2 == 0 ? AssetManager.SNOW_TREE_LEFT : AssetManager.SNOW_TREE_MIDDLE;
-            if (assets.getRegion(key) != null) {
+            float center = TREE_COLUMNS[i] * SnowTerrain.TILE;
+            float ground = terrain.groundAt(center);
+            if (!Float.isNaN(ground) && assets.getRegion(key) != null) {
                 batch.setColor(1f, 1f, 1f, 0.75f);
-                batch.draw(assets.getRegion(key), i * 420f + 40f, 80f, 270f, 310f);
+                batch.draw(assets.getRegion(key), center - 135f, ground - 12f, 270f, 310f);
                 batch.setColor(Color.WHITE);
             }
         }
-        for (Platform p : platforms) p.render(batch);
+        terrain.render(batch);
+        for (Minion m : minions) {
+            if (m.getAnimation() != null || m.getSprite() != null) m.render(batch);
+        }
         batch.end();
 
         renderer.begin(ShapeRenderer.ShapeType.Filled);
         renderer.setColor(Color.GOLD);
-        renderer.rect(FINISH_X, GROUND_TOP, 8f, 175f);
-        for (Minion m : minions) m.render(renderer); // placeholder rectangle
+        renderer.rect(finishX, finishY, 8f, 175f);
+        for (Minion m : minions) {
+            if (m.getAnimation() == null && m.getSprite() == null) m.render(renderer);
+        }
         renderer.end();
     }
 
     public void checkFinish(float playerX) {
-        if (playerX >= FINISH_X) complete();
+        if (playerX >= finishX) complete();
     }
 }
