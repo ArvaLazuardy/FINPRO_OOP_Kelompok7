@@ -16,7 +16,7 @@ public class FloorSpikeAttack extends BossAttackPattern {
     private static final float SPIKE_GAP = 8f;
     private static final float STUB_HEIGHT = 14f;
     private static final float SPIKE_HEIGHT = 90f;
-    private static final int DAMAGE = 30;         // MEGA DAMAGE (player maxHealth = 100)
+    private static final int DAMAGE = 3;         // MEGA DAMAGE (player maxHealth = 1)
 
     // NOTICE ME! THIS IS THE PLACEHOLDER POSE:
     // ART REGION CAN BE REGISTERED WITH THIS KEY IN Assetmanager

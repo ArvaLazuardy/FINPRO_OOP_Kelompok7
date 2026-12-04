@@ -15,7 +15,7 @@ public class HomingSpikeRainAttack extends BossAttackPattern {
     private static final float TRACK_SPEED = 240f;  // sedikit < speed player (250) biar player bisa   kabur
     private static final float FALL_SPEED = 480f;
     private static final float SPAWN_JITTER = 60f;
-    private static final int DAMAGE = 15;
+    private static final int DAMAGE = 1;
 
     private int spawned;
 

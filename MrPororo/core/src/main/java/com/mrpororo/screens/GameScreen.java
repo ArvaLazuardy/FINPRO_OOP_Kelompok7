@@ -82,7 +82,7 @@ public class GameScreen implements Screen {
         collisionReferee = new CollisionReferee();
 
         levelManager = new LevelManager();
-        hud = new GameHUD();
+        hud = new GameHUD(VIEW_WIDTH, VIEW_HEIGHT);
         freezeOverlay = new FreezeOverlayRenderer();
     }
 
@@ -285,16 +285,6 @@ public class GameScreen implements Screen {
         renderWorld();
     }
 
-    private void drawPlayerHealth() {
-        float ratio = player.getHealth() / player.getMaxHealth();
-        float x = camera.position.x - VIEW_WIDTH / 2f + 20f;
-        float y = VIEW_HEIGHT - 40f;
-        shapeRenderer.setColor(0.15f, 0.15f, 0.15f, 1f);
-        shapeRenderer.rect(x - 2f, y - 2f, 254f, 20f);
-        shapeRenderer.setColor(0.2f, 0.75f, 0.3f, 1f);
-        shapeRenderer.rect(x, y, 250f * ratio, 16f);
-    }
-
     /** Kamera mengikuti player secara horizontal, dibatasi lebar dunia level. */
     private void updateCamera() {
         float worldWidth = levelManager.getCurrentLevel().getWorldWidth();
@@ -324,7 +314,6 @@ public class GameScreen implements Screen {
 
         shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
         if (!player.hasVisual()) player.render(shapeRenderer);
-        drawPlayerHealth();
 
         for (Bullet bullet : bulletManager.getActiveEnemyBullets()) {
             if (bullet.isDestroyed() || bullet.hasGolemVisual()) continue;
@@ -354,7 +343,7 @@ public class GameScreen implements Screen {
         batch.end();
         renderParrySprite();
 
-        hud.render(batch, shapeRenderer, player, parrySystem, timeManager, levelManager.getCurrentType().name());
+        hud.render(batch, player, parrySystem);
         freezeOverlay.render(shapeRenderer, timeManager.isFrozen(), timeManager.getRemainingTime());
         if (rankedRun) leaderboardPanel.renderTimer(runTimer, timeManager.isFrozen());
     }

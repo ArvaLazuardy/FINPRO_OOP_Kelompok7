@@ -22,7 +22,7 @@ public class CloudEnemy extends Minion {
     private static final float ORB_SPEED = 500f;
     private static final float ORB_TURN_RATE = 1.8f;
     private static final float ORB_LIFETIME = 20f;
-    private static final int ORB_DAMAGE = 10;
+    private static final int ORB_DAMAGE = 1;
 
     private static final Color IDLE_COLOR = new Color(0.85f, 0.9f, 1f, 1f);
     private static final Color WINDUP_COLOR = new Color(1f, 0.9f, 0.5f, 1f);

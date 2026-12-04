@@ -13,7 +13,7 @@ public class RingShotAttack extends BossAttackPattern {
     private static final float WINDUP = 0.9f;
     private static final float INTERVAL = 1.1f;
     private static final float SPEED = 230f;
-    private static final int DAMAGE = 10;
+    private static final int DAMAGE = 1;
     private static final float SIZE = 25f;
 
     private int ringsFired;

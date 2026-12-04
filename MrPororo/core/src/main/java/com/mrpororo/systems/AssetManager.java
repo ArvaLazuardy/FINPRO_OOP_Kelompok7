@@ -38,6 +38,15 @@ public class AssetManager {
     public static final String PLAYER_DYING = "player_dying";
     public static final String PLAYER_BULLET = "player_bullet";
 
+    public static final String HUD_HP = "hud_hp_";
+    public static final String HUD_ENERGY = "hud_energy_";
+    public static final String HUD_COOLDOWN = "hud_cooldown_";
+    public static final String PATROL_WALK = "patrol_walk";
+    public static final String PATROL_WALK_HIT = "patrol_walk_hit";
+    public static final String PATROL_SHOOT = "patrol_shoot";
+    public static final String PATROL_SHOOT_HIT = "patrol_shoot_hit";
+    public static final String PATROL_DEATH = "patrol_death";
+
     public static final String CLOUD_SHOOT = "cloud_shoot";
 
     public static final String GOLEM_IDLE = "golem_idle";
@@ -235,9 +244,14 @@ public class AssetManager {
     /** Registers an animation made of separate numbered PNGs, not a grid. */
     public boolean registerAnimationFromFiles(String key, String folder, String prefix,
                                               int frameCount, float frameDuration, Animation.PlayMode playMode) {
+        return registerAnimationFromFiles(key, folder, prefix, ".png", frameCount, frameDuration, playMode);
+    }
+
+    private boolean registerAnimationFromFiles(String key, String folder, String prefix, String suffix,
+                                               int frameCount, float frameDuration, Animation.PlayMode playMode) {
         TextureRegion[] frames = new TextureRegion[frameCount];
         for (int i = 0; i < frameCount; i++) {
-            Texture texture = loadTexture(folder + prefix + (i + 1) + ".png");
+            Texture texture = loadTexture(folder + prefix + (i + 1) + suffix);
             if (texture == null) return false;
             frames[i] = new TextureRegion(texture);
         }
@@ -246,6 +260,33 @@ public class AssetManager {
         animationMap.put(key, animation);
         textureRegionMap.put(key, frames[0]);
         return true;
+    }
+
+    private void registerHudAssets() {
+        for (int hp = 0; hp <= 8; hp++) {
+            registerPixelRegion(HUD_HP + hp, "hpbar_spritesheet.png", 0, hp * 24, 48, 24);
+        }
+        // The dials have uneven spacing and very faint alpha noise in the margins.
+        // Use the bounds of the artwork so every state shares the same visible height.
+        int[] energyLeft = {56, 410, 762, 1111, 1464, 1818};
+        int[] energyWidth = {299, 298, 299, 298, 298, 300};
+        for (int i = 0; i < energyLeft.length; i++) {
+            registerPixelRegion(HUD_ENERGY + i, "parrybar_spritesheet.png",
+                energyLeft[i], 193, energyWidth[i], 306);
+        }
+        int[] cooldownLeft = {36, 273, 509, 745, 981, 1217, 1454, 1689, 1924};
+        for (int i = 0; i < cooldownLeft.length; i++) {
+            registerPixelRegion(HUD_COOLDOWN + i, "parrycooldown_spritesheet.png",
+                cooldownLeft[i], 251, 213, 213);
+        }
+    }
+
+    private void registerPatrolAssets() {
+        registerAnimationFromFiles(PATROL_WALK, "minion/", "minion", 8, 0.10f, Animation.PlayMode.LOOP);
+        registerAnimationFromFiles(PATROL_WALK_HIT, "minion/", "minion", "-hit.png", 8, 0.10f, Animation.PlayMode.LOOP);
+        registerAnimationFromFiles(PATROL_SHOOT, "minion/", "minion-shoot", 2, 0.09f, Animation.PlayMode.NORMAL);
+        registerAnimationFromFiles(PATROL_SHOOT_HIT, "minion/", "minion-shoot", "-hit.png", 2, 0.09f, Animation.PlayMode.NORMAL);
+        registerAnimationFromFiles(PATROL_DEATH, "minion/", "minion-dying", 3, 0.14f, Animation.PlayMode.NORMAL);
     }
 
     private void registerPlayerAssets() {
@@ -375,6 +416,8 @@ public class AssetManager {
         registerSnowTiles();
         registerAnimationFromFiles(CLOUD_SHOOT, "Awan/The storm cloud monster contin/",
             "Shoot", 9, 0.6f / 9f, Animation.PlayMode.NORMAL);
+        registerHudAssets();
+        registerPatrolAssets();
         registerPlayerAssets();
         registerGolemAssets();
         registerPixelRegion(SNOW_GROUND, WINTER_TILESET, 78, 1000, 450, 373);
