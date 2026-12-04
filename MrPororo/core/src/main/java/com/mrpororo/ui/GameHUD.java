@@ -2,50 +2,61 @@ package com.mrpororo.ui;
 
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Matrix4;
 import com.mrpororo.objects.Player;
+import com.mrpororo.systems.AssetManager;
 import com.mrpororo.systems.ParrySystem;
-import com.mrpororo.systems.TimeManager;
 
 public class GameHUD {
+    private static final float MARGIN = 12f;
+    private static final float DIAL_HEIGHT = 24f;
+    private static final float COOLDOWN_SIZE = 16f;
+    private static final float ENERGY_X = MARGIN + 48f + 6f;
 
-    private int score;
-    private int health;
+    private final TextureRegion[] health = frames(AssetManager.HUD_HP, 9);
+    private final TextureRegion[] energy = frames(AssetManager.HUD_ENERGY, 6);
+    private final TextureRegion[] cooldown = frames(AssetManager.HUD_COOLDOWN, 9);
+    private final BitmapFont font = new BitmapFont();
+    private final Matrix4 projection;
+    private final float top;
 
-    private SpriteBatch batch;
-    private BitmapFont font;
-
-    public GameHUD() {
-        score = 0;
-        health = 3;
-
-        batch = new SpriteBatch();
-        font = new BitmapFont();
+    public GameHUD(float viewWidth, float viewHeight) {
+        projection = new Matrix4().setToOrtho2D(0f, 0f, viewWidth, viewHeight);
+        top = viewHeight - MARGIN;
     }
 
-    public void render(SpriteBatch batch, ShapeRenderer shapeRenderer, Player player, ParrySystem parrySystem, TimeManager timeManager, String levelName) {
-        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+    private static TextureRegion[] frames(String prefix, int count) {
+        TextureRegion[] result = new TextureRegion[count];
+        for (int i = 0; i < count; i++) {
+            result[i] = AssetManager.getInstance().getRegion(prefix + i);
+        }
+        return result;
+    }
 
-        shapeRenderer.setColor(0.4f, 0.85f, 1f, 1f);
-        shapeRenderer.rect(20f, 360f, 180f * parrySystem.getEnergyPercentage(), 14f);
+    public void render(SpriteBatch batch, Player player, ParrySystem parry) {
+        int hp = player.isDestroyed() ? 0
+            : MathUtils.clamp(MathUtils.ceil(8f * player.getHealth() / player.getMaxHealth()), 1, 8);
+        int charge = MathUtils.clamp((int)(parry.getEnergyPercentage() * 5f), 0, 5);
+        int recovery = parry.isCoolingDown() ? MathUtils.clamp((int)(parry.getCooldownProgress() * 8f), 0, 7) : 8;
+        TextureRegion dial = energy[charge];
+        float dialWidth = DIAL_HEIGHT * dial.getRegionWidth() / dial.getRegionHeight();
+        float y = top - DIAL_HEIGHT;
 
-        shapeRenderer.end();
-
+        // The world FitViewport already sets the letterboxed screen bounds.
+        batch.setProjectionMatrix(projection);
         batch.begin();
-
-        font.draw(batch, "Score: " + score, 20, 460);
-        font.draw(batch, "Health: " + (int) player.getHealth(), 20, 430);
-        font.draw(batch, "Parry  " + (int) parrySystem.getEnergy() + "%", 20f, 390f);
+        batch.draw(health[hp], MARGIN, y, 48f, DIAL_HEIGHT);
+        batch.draw(dial, ENERGY_X, y, dialWidth, DIAL_HEIGHT);
+        batch.draw(cooldown[recovery], ENERGY_X + (dialWidth - COOLDOWN_SIZE) / 2f,
+            y - 3f - COOLDOWN_SIZE, COOLDOWN_SIZE, COOLDOWN_SIZE);
+        font.draw(batch, "Score: 0", 20f, 460f);
         font.draw(batch, "A/D move | SPACE jump | J shoot | F parry | Q freeze | 1/2/3 Levels | R respawn", 20f, 26f);
-
         batch.end();
-    }
-
-    public void update() {
     }
 
     public void dispose() {
         font.dispose();
-        batch.dispose();
     }
 }

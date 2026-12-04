@@ -45,7 +45,7 @@ public class Player extends GameObject {
     public Player(float x, float y) {
         super(x, y, 48f, 64f, 250f, Color.BLUE);
 
-        this.maxHealth = 100f;
+        this.maxHealth = 8f;
         this.health = maxHealth;
 
         this.velocityY = 0f;

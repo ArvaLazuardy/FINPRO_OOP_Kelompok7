@@ -25,13 +25,17 @@ public abstract class Enemy extends GameObject {
     public abstract void attack();
 
     public void takeDamage(int amount) {
-        if (amount <= 0 || !active) return;
+        if (amount <= 0 || !active || isDead()) return;
 
         health -= amount;
         if (health <= 0) {
             health = 0;
-            destroy();
+            onDefeated();
         }
+    }
+
+    protected void onDefeated() {
+        destroy();
     }
 
     public boolean isDead() { return health <= 0; }

@@ -12,7 +12,7 @@ public class ParrySystem {
     private boolean rewardedThisWindow;
 
     public ParrySystem() {
-        this(100f, 25f, 0.20f, 1f);
+        this(100f, 20f, 0.20f, 1f);
     }
 
     public ParrySystem(float maxEnergy, float energyPerParry, float parryDuration, float parryCooldown) {
@@ -73,6 +73,13 @@ public class ParrySystem {
     public float getMaxEnergy() { return maxEnergy; }
     public float getEnergyPercentage() { return energy / maxEnergy; }
     public float getRemainingParryWindow() { return parryWindowTimer; }
+
+    /** Elapsed fraction of the current cooldown. A value of one means ready. */
+    public float getCooldownProgress() {
+        return cooldownTimer <= 0f ? 1f : 1f - cooldownTimer / parryCooldown;
+    }
+
+    public boolean isCoolingDown() { return cooldownTimer > 0f; }
 
     public void reset() {
         energy = 0f;
