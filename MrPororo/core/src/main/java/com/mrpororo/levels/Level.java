@@ -42,6 +42,8 @@ public abstract class Level {
 
     public void update(float delta) {
         if (!isPaused && !isCompleted) {
+            SnowGolem boss = getBoss();
+            if (boss != null) boss.updateHitFlash(delta);
             elapsedTime += delta;
             updateLevel(delta);
         }

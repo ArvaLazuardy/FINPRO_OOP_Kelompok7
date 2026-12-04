@@ -1,7 +1,9 @@
 package com.mrpororo.objects.patterns.boss.attacks;
 
 import com.mrpororo.objects.bullets.Bullet;
-import com.mrpororo.objects.enemies.SnowGolem;import com.mrpororo.objects.patterns.boss.BossAttackPattern;import com.mrpororo.objects.patterns.bullet.HomingMovement;
+import com.mrpororo.objects.enemies.SnowGolem;
+import com.mrpororo.objects.patterns.boss.BossAttackPattern;
+import com.mrpororo.objects.patterns.bullet.HomingMovement;
 
 public class SlowHomingAttack extends BossAttackPattern {
     private static final float WINDUP = 0.8f;
@@ -15,7 +17,7 @@ public class SlowHomingAttack extends BossAttackPattern {
 
     private boolean fired;
 
-    public SlowHomingAttack() { super(1.5f); }
+    public SlowHomingAttack() { super(1.5f, SnowGolem.Pose.SHOOT, WINDUP); }
 
     @Override
     protected void onStart(SnowGolem boss) {
@@ -30,6 +32,7 @@ public class SlowHomingAttack extends BossAttackPattern {
         // FIRST HOMING BULLET SPAWN
         if (!firedFirst && timer >= WINDUP) {
             // NOTICE ME!!!! THIS HOMING BULLET IS ALWAYS PARRYABLE!!!
+            boss.releasePose(0.12f, SECOND_DELAY);
             spawnHoming(boss, g + 100f); // ADJUSTABLE y
             spawnHoming(boss, g + 220f);
             firedFirst = true;
@@ -37,6 +40,7 @@ public class SlowHomingAttack extends BossAttackPattern {
 
         // SECOND waave HOMING BULLET SPAWN
         if (!firedSecond && timer >= WINDUP + SECOND_DELAY) {
+            boss.releasePose(0.12f, 0f);
             spawnHoming(boss, g + 150f);
             firedSecond = true;
         }
@@ -48,7 +52,7 @@ public class SlowHomingAttack extends BossAttackPattern {
 
     private void spawnHoming(SnowGolem boss, float y) {
         // NOTEICE ME! (PARRY) HOMING  PARRYABLE IS ADJUSTABLE! NO ROLL
-        Bullet orb = spawnBullet(boss, boss.getShootX(), y, -SPEED, 0f, DAMAGE, false, 30f, 30f);
+        Bullet orb = spawnBullet(boss, boss.getShootX(), y, -SPEED, 0f, DAMAGE, false, 30f, 30f, Bullet.GolemVisual.HOMING_ORB);
         orb.setMovementPattern(new HomingMovement(boss.getTarget(), SPEED, TURN_RATE, LIFETIME));
     }
 

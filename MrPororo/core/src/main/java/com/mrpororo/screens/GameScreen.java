@@ -165,12 +165,13 @@ public class GameScreen implements Screen {
         // The boss is no longer a collision target; let the death animation
         // finish safely before marking the final level complete.
         if (level instanceof BossLevel && level.getBoss() != null && level.getBoss().isDead()) {
-            stopAbilityEffects();
-            parrySystem.reset();
-            parrySuccessPlaying = false;
-            bulletManager.clear();
             level.update(dt);
-            renderWorld();
+            if (level.isCompleted()) {
+                leaderboardPanel.open(rankedRun ? runTimer : null);
+                leaderboardPanel.render();
+            } else {
+                renderWorld();
+            }
             return;
         }
 
@@ -261,18 +262,16 @@ public class GameScreen implements Screen {
         if (level instanceof RunGunLevel) {
             ((RunGunLevel) level).checkFinish(player.getX());
         }
-        // Detect a lethal hit this frame rather than waiting for another update.
-        if (levelManager.getCurrentType() == LevelManager.LevelType.BOSS
-            && boss != null && boss.isDead()) level.complete();
+        // Finish scoring at impact; BossLevel completes after the collapse.
+        if (level instanceof BossLevel && boss != null && boss.isDead()) {
+            runTimer.stop();
+            stopAbilityEffects();
+            parrySystem.reset();
+            parrySuccessPlaying = false;
+            bulletManager.clear();
+        }
 
         if (level.isCompleted()) {
-            if (levelManager.getCurrentType() == LevelManager.LevelType.BOSS) {
-                runTimer.stop();
-                stopAbilityEffects();
-                leaderboardPanel.open(rankedRun ? runTimer : null);
-                leaderboardPanel.render();
-                return;
-            }
             LevelManager.LevelType before = levelManager.getCurrentType();
             levelManager.nextLevel();
             if (levelManager.getCurrentType() != before) resetLevelState();

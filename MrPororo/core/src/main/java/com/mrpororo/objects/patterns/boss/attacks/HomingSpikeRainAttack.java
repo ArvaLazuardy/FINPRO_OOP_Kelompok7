@@ -3,7 +3,9 @@ package com.mrpororo.objects.patterns.boss.attacks;
 import com.badlogic.gdx.math.MathUtils;
 import com.mrpororo.objects.Player;
 import com.mrpororo.objects.bullets.Bullet;
-import com.mrpororo.objects.enemies.SnowGolem;import com.mrpororo.objects.patterns.boss.BossAttackPattern;import com.mrpororo.objects.patterns.bullet.TrackingSpikeMovement;
+import com.mrpororo.objects.enemies.SnowGolem;
+import com.mrpororo.objects.patterns.boss.BossAttackPattern;
+import com.mrpororo.objects.patterns.bullet.TrackingSpikeMovement;
 
 // Homing version of SpikeRainattack
 public class HomingSpikeRainAttack extends BossAttackPattern {
@@ -19,7 +21,7 @@ public class HomingSpikeRainAttack extends BossAttackPattern {
 
     private int spawned;
 
-    public HomingSpikeRainAttack() { super(1.5f); }
+    public HomingSpikeRainAttack() { super(1.5f, SnowGolem.Pose.RAISE, WINDUP); }
 
     @Override
     protected void onStart(SnowGolem boss) { spawned = 0; }
@@ -27,6 +29,7 @@ public class HomingSpikeRainAttack extends BossAttackPattern {
     @Override
     protected void onUpdate(SnowGolem boss, float delta) {
         if (spawned < SPIKES && timer >= WINDUP + spawned * INTERVAL) {
+            if (spawned == 0) boss.releasePose((SPIKES - 1) * INTERVAL + 0.10f, 0f);
             spawnSpike(boss);
             spawned++;
         }

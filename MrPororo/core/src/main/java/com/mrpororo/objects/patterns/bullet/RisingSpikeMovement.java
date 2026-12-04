@@ -32,16 +32,19 @@ public class RisingSpikeMovement implements BulletMovementPattern {
 
     public boolean isWarning(float time) { return time < warnTime; }
 
-    public int getVisualFrame(float time, int count) {
-        if (time < warnTime) return 0;
+    public static final int PEAK_FRAME = 6; // SpikeLantai7 (zero-based index)
+    private static final int LAST_FRAME = 11;
+
+    public float getMaxHeight() { return maxHeight; }
+
+    public int getVisualFrame(float time) {
+        if (isWarning(time)) return 0;
         float riseEnd = warnTime + riseTime;
         float holdEnd = riseEnd + holdTime;
-        if (time < riseEnd) {
-            return Math.min(count - 1, (int)((time - warnTime) / riseTime * count));
-        }
-        if (time < holdEnd) return count - 1;
-        float progress = MathUtils.clamp((time - holdEnd) / retractTime, 0f, 1f);
-        return Math.max(0, count - 1 - (int)(progress * count));
+        if (time < riseEnd) return Math.min(PEAK_FRAME - 1, (int)((time - warnTime) / riseTime * PEAK_FRAME));
+        if (time < holdEnd) return PEAK_FRAME;
+        float progress = (time - holdEnd) / retractTime;
+        return Math.min(LAST_FRAME, PEAK_FRAME + 1 + (int)(progress * (LAST_FRAME - PEAK_FRAME)));
     }
 
     @Override

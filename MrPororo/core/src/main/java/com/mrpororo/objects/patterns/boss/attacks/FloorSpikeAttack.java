@@ -1,8 +1,9 @@
 package com.mrpororo.objects.patterns.boss.attacks;
 
-import com.badlogic.gdx.graphics.Color;
 import com.mrpororo.objects.bullets.Bullet;
-import com.mrpororo.objects.enemies.SnowGolem;import com.mrpororo.objects.patterns.boss.BossAttackPattern;import com.mrpororo.objects.patterns.bullet.RisingSpikeMovement;
+import com.mrpororo.objects.enemies.SnowGolem;
+import com.mrpororo.objects.patterns.boss.BossAttackPattern;
+import com.mrpororo.objects.patterns.bullet.RisingSpikeMovement;
 
 
 public class FloorSpikeAttack extends BossAttackPattern {
@@ -18,24 +19,19 @@ public class FloorSpikeAttack extends BossAttackPattern {
     private static final float SPIKE_HEIGHT = 90f;
     private static final int DAMAGE = 3;         // MEGA DAMAGE (player maxHealth = 1)
 
-    // NOTICE ME! THIS IS THE PLACEHOLDER POSE:
-    // ART REGION CAN BE REGISTERED WITH THIS KEY IN Assetmanager
-    private static final String POSE_KEY = "boss_phase2_grab";
-    private static final Color POSE_COLOR = new Color(0.1f, 0.15f, 0.7f, 1f);
-
     private boolean spawned;
 
-    public FloorSpikeAttack() { super(1.8f); }
+    public FloorSpikeAttack() { super(1.8f, SnowGolem.Pose.SLAM, WINDUP); }
 
     @Override
     protected void onStart(SnowGolem boss) {
         spawned = false;
-        boss.setPoseVisual(POSE_KEY, POSE_COLOR);
     }
 
     @Override
     protected void onUpdate(SnowGolem boss, float delta) {
         if (!spawned && timer >= WINDUP) {
+            boss.releasePose(WARN + RISE, 0f);
             spawnAllSpikes(boss);
             spawned = true;
         }
@@ -56,9 +52,6 @@ public class FloorSpikeAttack extends BossAttackPattern {
             b.setMovementPattern(new RisingSpikeMovement(x, WARN, RISE, HOLD, RETRACT, STUB_HEIGHT, SPIKE_HEIGHT));
         }
     }
-
-    @Override
-    protected void onFinish(SnowGolem boss) { boss.resetPose(); }
 
     //DEBUG
     @Override public String getName() { return "Pattern 1 - Floor Spike"; }

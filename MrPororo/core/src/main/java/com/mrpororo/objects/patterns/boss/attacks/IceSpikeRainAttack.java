@@ -2,7 +2,9 @@ package com.mrpororo.objects.patterns.boss.attacks;
 
 import com.badlogic.gdx.math.MathUtils;
 import com.mrpororo.objects.bullets.Bullet;
-import com.mrpororo.objects.enemies.SnowGolem;import com.mrpororo.objects.patterns.boss.BossAttackPattern;import com.mrpororo.objects.patterns.bullet.FallingSpikeMovement;
+import com.mrpororo.objects.enemies.SnowGolem;
+import com.mrpororo.objects.patterns.boss.BossAttackPattern;
+import com.mrpororo.objects.patterns.bullet.FallingSpikeMovement;
 
 public class IceSpikeRainAttack extends BossAttackPattern {
     private static final int SPIKES = 9;
@@ -14,7 +16,7 @@ public class IceSpikeRainAttack extends BossAttackPattern {
 
     private int spawned;
 
-    public IceSpikeRainAttack() { super(1.5f); }
+    public IceSpikeRainAttack() { super(1.5f, SnowGolem.Pose.RAISE, WINDUP); }
 
     @Override
     protected void onStart(SnowGolem boss) { spawned = 0; }
@@ -22,6 +24,7 @@ public class IceSpikeRainAttack extends BossAttackPattern {
     @Override
     protected void onUpdate(SnowGolem boss, float delta) {
         if (spawned < SPIKES && timer >= WINDUP + spawned * INTERVAL) {
+            if (spawned == 0) boss.releasePose((SPIKES - 1) * INTERVAL + 0.10f, 0f);
             spawnSpike(boss);
             spawned++;
         }

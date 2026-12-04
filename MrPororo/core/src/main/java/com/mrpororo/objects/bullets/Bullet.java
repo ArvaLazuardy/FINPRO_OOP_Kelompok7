@@ -1,6 +1,7 @@
 package com.mrpororo.objects.bullets;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.mrpororo.objects.patterns.bullet.RisingSpikeMovement;
@@ -25,7 +26,17 @@ public class Bullet extends GameObject {
 
     // THESE LINES ARE FOR PHASE 2
     private boolean harmless;
-    public enum GolemVisual { NONE, PROJECTILE, FALLING_SPIKE, FLOOR_SPIKE }
+    public enum GolemVisual {
+        NONE(null), DIRECTIONAL_SPIKE(AssetManager.GOLEM_SPIKE), HOMING_ORB(AssetManager.GOLEM_BULLET),
+        FALLING_SPIKE(AssetManager.GOLEM_SPIKE), FLOOR_SPIKE(AssetManager.GOLEM_FLOOR_SPIKE);
+
+        final String blueKey, purpleKey;
+
+        GolemVisual(String key) {
+            blueKey = key;
+            purpleKey = key == null ? null : AssetManager.golemVisualKey(key, true);
+        }
+    }
     private GolemVisual golemVisual = GolemVisual.NONE;
     private boolean golemPhaseTwo;
 
@@ -36,10 +47,7 @@ public class Bullet extends GameObject {
 
     private Animation<TextureRegion> getGolemAnimation() {
         if (golemVisual == GolemVisual.NONE) return null;
-        String key = golemVisual == GolemVisual.PROJECTILE
-            ? AssetManager.GOLEM_BULLET : AssetManager.GOLEM_SPIKE;
-        return AssetManager.getInstance().getAnimation(
-            AssetManager.golemVisualKey(key, golemPhaseTwo, false));
+        return AssetManager.getInstance().getAnimation(golemPhaseTwo ? golemVisual.purpleKey : golemVisual.blueKey);
     }
 
     public boolean hasGolemVisual() {
@@ -50,39 +58,29 @@ public class Bullet extends GameObject {
     }
 
     private void renderGolemVisual(SpriteBatch batch) {
-        if (!hasGolemVisual()) return;
-        Animation<TextureRegion> a = getGolemAnimation();
-        if (golemVisual == GolemVisual.FLOOR_SPIKE) {
-            TextureRegion[] frames = a.getKeyFrames();
-            int index = movementPattern instanceof RisingSpikeMovement
-                ? ((RisingSpikeMovement) movementPattern).getVisualFrame(stateTime, frames.length)
-                : frames.length - 1;
-            batch.draw(frames[index], x, y, width, height);
+        Animation<TextureRegion> animation = getGolemAnimation();
+        TextureRegion frame = animation.getKeyFrames()[0];
+        if (golemVisual == GolemVisual.FLOOR_SPIKE && movementPattern instanceof RisingSpikeMovement spike) {
+            TextureRegion[] frames = animation.getKeyFrames();
+            frame = frames[spike.getVisualFrame(stateTime)];
+            // The art already grows and retracts. Scale relative to the peak (frame 7).
+            TextureRegion peak = frames[RisingSpikeMovement.PEAK_FRAME];
+            float w = width * frame.getRegionWidth() / peak.getRegionWidth();
+            float h = spike.getMaxHeight() * frame.getRegionHeight() / peak.getRegionHeight();
+            batch.draw(frame, x + (width - w) / 2f, y, w, h);
             return;
         }
-        if (golemVisual == GolemVisual.FALLING_SPIKE) {
-            // Floor art points up; rotate 180 degrees to point down.
-            TextureRegion[] frames = a.getKeyFrames();
-            TextureRegion frame = frames[frames.length - 1];
-            batch.draw(frame, x, y, width / 2f, height / 2f, width, height, 1f, 1f, 180f);
-            return;
-        }
-        TextureRegion frame = a.getKeyFrame(stateTime, true);
-        // The original projectile points left. Rotate toward its actual velocity.
-        float angle = (float) Math.toDegrees(Math.atan2(vy, vx)) - 180f;
-        double rad = Math.toRadians(angle);
-        float c = (float)Math.abs(Math.cos(rad)), sn = (float)Math.abs(Math.sin(rad));
-        float w = width, h = height;
-        // Keep the rotated picture within the existing axis-aligned hitbox.
-        float scale = Math.min(width / Math.max(0.001f, c * w + sn * h),
-            height / Math.max(0.001f, sn * w + c * h));
-        w *= scale;
-        h *= scale;
+
+        // The ordinary spike points down in the PNG. Rain keeps that pose even at rest.
+        float angle = golemVisual == GolemVisual.DIRECTIONAL_SPIKE
+            ? MathUtils.atan2(vy, vx) * MathUtils.radiansToDegrees + 90f : 0f;
+        float c = Math.abs(MathUtils.cosDeg(angle)), s = Math.abs(MathUtils.sinDeg(angle));
+        float fw = frame.getRegionWidth(), fh = frame.getRegionHeight();
+        float scale = Math.min(width / (c * fw + s * fh), height / (s * fw + c * fh));
+        float w = fw * scale, h = fh * scale;
         batch.draw(frame, x + (width - w) / 2f, y + (height - h) / 2f,
             w / 2f, h / 2f, w, h, 1f, 1f, angle);
     }
-
-
 
     /** Constructor kosong untuk object pool (EntityFactory.createBullet()). */
     public Bullet() {

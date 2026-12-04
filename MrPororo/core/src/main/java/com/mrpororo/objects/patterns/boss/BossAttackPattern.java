@@ -4,7 +4,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.MathUtils;
 import com.mrpororo.objects.bullets.Bullet;
 import com.mrpororo.objects.enemies.SnowGolem;
-import com.mrpororo.systems.AssetManager;
+import com.mrpororo.objects.enemies.SnowGolem.Pose;
 
 // Strategy Pattern: satu class = satu Attack pattern .
 public abstract class BossAttackPattern {
@@ -18,14 +18,19 @@ public abstract class BossAttackPattern {
     protected boolean finished;
     private final float cooldownAfter;
 
-    protected BossAttackPattern(float cooldownAfter) {
+    private final Pose pose;
+    private final float windup;
+
+    protected BossAttackPattern(float cooldownAfter, Pose pose, float windup) {
+        this.pose = pose;
+        this.windup = windup;
         this.cooldownAfter = cooldownAfter;
     }
 
     public void start(SnowGolem boss) {
         timer = 0f;
         finished = false;
-        boss.playAnimation(AssetManager.GOLEM_PROJECTILE);
+        boss.windUp(pose, windup);
         onStart(boss);
     }
 
@@ -34,7 +39,6 @@ public abstract class BossAttackPattern {
         timer += delta;
         onUpdate(boss, delta);
         if (finished) onFinish(boss);
-
     }
 
     protected void onStart(SnowGolem boss) { }
@@ -43,15 +47,9 @@ public abstract class BossAttackPattern {
     // NOTICE ME (PARRY)! METHOD INI NENTUIN PARRYABLE BUAT BULLET.
     // see BulletManager.spawnEvemyBullet() for more info tentang parameter "parryable"
     protected Bullet spawnBullet(SnowGolem boss, float x, float y, float vx, float vy, int damage,
-                                 boolean parryable, float w,  float h) {
-        return spawnBullet(boss, x, y, vx, vy, damage, parryable, w, h, Bullet.GolemVisual.PROJECTILE);
-    }
-
-    protected Bullet spawnBullet(SnowGolem boss, float x, float y, float vx, float vy, int damage,
                                  boolean parryable, float w, float h, Bullet.GolemVisual visual) {
         Bullet b = boss.getBulletManager().spawnEnemyBullet(x, y, vx, vy, damage, parryable);
         b.setGolemVisual(visual, boss.isPhaseTwo());
-        if (visual == Bullet.GolemVisual.PROJECTILE) boss.playAnimation(AssetManager.GOLEM_PROJECTILE);
         b.setWidth(w);
         b.setHeight(h);
         b.setColor(ICE_COLOR);
@@ -66,7 +64,8 @@ public abstract class BossAttackPattern {
     public boolean isFinished() { return finished; }
     public float getCooldownAfter() { return cooldownAfter; }
 
+    protected void onFinish(SnowGolem boss) { }
+
     public abstract String getName();
 
-    protected void onFinish(SnowGolem boss) { }
 }

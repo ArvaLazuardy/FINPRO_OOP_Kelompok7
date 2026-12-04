@@ -6,6 +6,8 @@ import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
+import com.badlogic.gdx.graphics.glutils.ShaderProgram;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -50,14 +52,15 @@ public class AssetManager {
     public static final String CLOUD_SHOOT = "cloud_shoot";
 
     public static final String GOLEM_IDLE = "golem_idle";
-    public static final String GOLEM_WALK = "golem_walk";
-    public static final String GOLEM_JUMP = "golem_jump";
-    public static final String GOLEM_LAND = "golem_land";
+    public static final String GOLEM_SHOOT = "golem_shoot";
+    public static final String GOLEM_RAISE = "golem_raise";
     public static final String GOLEM_DEATH = "golem_death";
-    public static final String GOLEM_PROJECTILE = "golem_projectile";
+    public static final String GOLEM_FLOOR_SPIKE = "golem_floor_spike";
     public static final String GOLEM_SLAM = "golem_slam";
     public static final String GOLEM_BULLET = "golem_bullet";
     public static final String GOLEM_SPIKE = "golem_spike";
+
+    private ShaderProgram hitFlashShader;
 
     private Map<String, TextureRegion> textureRegionMap;
     private Map<String, Animation<TextureRegion>> animationMap;
@@ -302,12 +305,12 @@ public class AssetManager {
 
 
     // The original PNGs are reused; palette variants are generated in memory.
-    public static String golemVisualKey(String key, boolean phaseTwo, boolean parryable) {
-        return key + (parryable ? "_pink" : phaseTwo ? "_purple" : "");
+    public static String golemVisualKey(String key, boolean phaseTwo) {
+        return phaseTwo ? key + "_purple" : key;
     }
 
-    private Texture loadGolemVariant(String path, boolean pink) {
-        String cacheKey = path + (pink ? "#pink" : "#purple");
+    private Texture loadPurpleTexture(String path) {
+        String cacheKey = path + "#purple";
         Texture cached = textureMap.get(cacheKey);
         if (cached != null) return cached;
         if (!Gdx.files.internal(path).exists()) return null;
@@ -323,9 +326,9 @@ public class AssetManager {
                     int b = (rgba >>> 8) & 255;
                     int a = rgba & 255;
                     // Bring up red from blue instead of multiplying red by a tint.
-                    int nr = Math.max(r, Math.round(b * (pink ? 1f : 0.82f)));
-                    int ng = Math.round(g * (pink ? 0.48f : 0.58f));
-                    int nb = Math.round(b * (pink ? 0.72f : 1f));
+                    int nr = Math.max(r, Math.round(b * 0.82f));
+                    int ng = Math.round(g * 0.58f);
+                    int nb = b;
                     recolored.drawPixel(x, y, (nr << 24) | (ng << 16) | (nb << 8) | a);
                 }
             }
@@ -339,40 +342,54 @@ public class AssetManager {
         }
     }
 
-    private void registerGolemAnimation(String key, String suffix, int count, float duration,
-                                        Animation.PlayMode mode, boolean reverse, int[][] crops) {
-        boolean projectile = key.equals(GOLEM_BULLET) || key.equals(GOLEM_SPIKE);
-        for (int variant = 0; variant < (projectile ? 3 : 2); variant++) {
-            TextureRegion[] frames = new TextureRegion[count];
-            boolean missing = false;
-            for (int i = 0; i < count; i++) {
-                int number = reverse ? count - i : i + 1;
-                String path = "Golem/" + number + suffix + ".png";
-                Texture tex = variant == 0 ? loadTexture(path) : loadGolemVariant(path, variant == 2);
-                if (tex == null) { missing = true; break; }
-                int[] c = crops == null ? null : crops[number - 1];
-                frames[i] = c == null ? new TextureRegion(tex)
-                    : new TextureRegion(tex, c[0], c[1], c[2], c[3]);
+    private void registerGolemAnimation(String key, String[] paths, float duration,
+                                        Animation.PlayMode mode, int[][] crops) {
+        for (boolean purple : new boolean[] {false, true}) {
+            TextureRegion[] frames = new TextureRegion[paths.length];
+            for (int i = 0; i < paths.length; i++) {
+                String path = "Golem/" + paths[i];
+                Texture texture = purple ? loadPurpleTexture(path) : loadTexture(path);
+                if (texture == null) throw new IllegalStateException("Missing Golem asset: " + path);
+                if (crops == null) frames[i] = new TextureRegion(texture);
+                else {
+                    int[] crop = crops[i];
+                    frames[i] = new TextureRegion(texture, crop[0], crop[1], crop[2], crop[3]);
+                }
             }
-            if (missing) continue;
-            String visualKey = golemVisualKey(key, variant == 1, variant == 2);
-            Animation<TextureRegion> anim = new Animation<>(duration, frames);
-            anim.setPlayMode(mode);
-            animationMap.put(visualKey, anim);
-            textureRegionMap.put(visualKey, frames[0]);
+            String visualKey = golemVisualKey(key, purple);
+            Animation<TextureRegion> animation = new Animation<>(duration, frames);
+            animation.setPlayMode(mode);
+            animationMap.put(visualKey, animation);
+            registerRegion(visualKey, frames[0]);
         }
     }
 
+    private static String[] golemFrames(String folder, String first, int count) {
+        String[] paths = new String[count];
+        for (int i = 0; i < count; i++) {
+            paths[i] = folder + "/" + (i == 0 ? first : folder + (i + 1)) + ".png";
+        }
+        return paths;
+    }
+
     private void registerGolemAssets() {
-        registerGolemAnimation(GOLEM_IDLE, " GolemDiam", 6, 0.14f, Animation.PlayMode.LOOP, false, null);
-        registerGolemAnimation(GOLEM_WALK, " GolemJalan", 8, 0.10f, Animation.PlayMode.LOOP, false, null);
-        registerGolemAnimation(GOLEM_JUMP, " GolemJump", 6, 0.10f, Animation.PlayMode.NORMAL, false, null);
-        registerGolemAnimation(GOLEM_LAND, " GolemLand", 4, 0.10f, Animation.PlayMode.NORMAL, false, null);
-        registerGolemAnimation(GOLEM_DEATH, "GolemDeath", 6, 0.13f, Animation.PlayMode.NORMAL, true, null);
-        registerGolemAnimation(GOLEM_PROJECTILE, "GolemProjectile", 8, 0.10f, Animation.PlayMode.NORMAL, false, null);
-        registerGolemAnimation(GOLEM_SLAM, "GolemSlam", 8, 0.10f, Animation.PlayMode.NORMAL, false, null);
-        registerGolemAnimation(GOLEM_BULLET, " BulletGolem", 4, 0.09f, Animation.PlayMode.LOOP, false, new int[][] {{27, 39, 35, 20}, {26, 24, 56, 44}, {26, 28, 40, 27}, {24, 33, 44, 22}});
-        registerGolemAnimation(GOLEM_SPIKE, " floorSpike", 5, 0.08f, Animation.PlayMode.NORMAL, false, new int[][] {{26, 37, 39, 28}, {30, 25, 32, 35}, {30, 27, 32, 34}, {22, 27, 36, 35}, {27, 24, 31, 44}});
+        Animation.PlayMode once = Animation.PlayMode.NORMAL;
+        registerGolemAnimation(GOLEM_IDLE, golemFrames("Idle", "idle1", 6), 0.14f, Animation.PlayMode.LOOP, null);
+        registerGolemAnimation(GOLEM_SHOOT, golemFrames("Menembak", "Menembak1", 4), 0.10f, once, null);
+        registerGolemAnimation(GOLEM_RAISE, golemFrames("TanganAtas", "TanganAtas1", 9), 0.10f, once, null);
+        registerGolemAnimation(GOLEM_SLAM, golemFrames("MemukulTanah", "MemukulTanah", 9), 0.10f, once, null);
+        registerGolemAnimation(GOLEM_DEATH, golemFrames("Mati", "Mati1", 8), 0.13f, once, null);
+        registerGolemAnimation(GOLEM_BULLET, new String[] {"Bullet.png"}, 1f, once, new int[][] {{23,120,56,56}});
+        registerGolemAnimation(GOLEM_SPIKE, new String[] {"SpikeBiasa.png"}, 1f, once, new int[][] {{48,9,27,60}});
+        // Alpha bounds, including the small ice fragments above the retracting surface.
+        registerGolemAnimation(GOLEM_FLOOR_SPIKE, golemFrames("SpikeLantai", "SpikeLantai1", 12), 0.05f, once,
+            new int[][] {{14,134,155,17}, {9,115,159,36}, {11,107,159,44}, {17,76,160,75},
+                {14,48,163,103}, {11,17,161,135}, {12,11,164,154}, {18,29,164,136},
+                {15,55,165,110}, {8,77,164,88}, {12,102,165,63}, {16,121,160,43}});
+    }
+
+    public ShaderProgram getHitFlashShader() {
+        return hitFlashShader;
     }
 
     private void registerSnowTiles() {
@@ -420,6 +437,16 @@ public class AssetManager {
         registerPatrolAssets();
         registerPlayerAssets();
         registerGolemAssets();
+        if (hitFlashShader == null) {
+            hitFlashShader = new ShaderProgram(Gdx.files.internal("shaders/hit-flash.vert"),
+                Gdx.files.internal("shaders/hit-flash.frag"));
+            if (!hitFlashShader.isCompiled()) {
+                String log = hitFlashShader.getLog();
+                hitFlashShader.dispose();
+                hitFlashShader = null;
+                throw new IllegalStateException("Golem hit flash shader: " + log);
+            }
+        }
         registerPixelRegion(SNOW_GROUND, WINTER_TILESET, 78, 1000, 450, 373);
         registerPixelRegion(SNOW_PLATFORM, WINTER_TILESET, 155, 737, 205, 216);
         registerPixelRegion(SNOW_LEDGE, WINTER_TILESET, 252, 639, 216, 81);
@@ -443,6 +470,10 @@ public class AssetManager {
     }
 
     public void dispose() {
+        if (hitFlashShader != null) {
+            hitFlashShader.dispose();
+            hitFlashShader = null;
+        }
         for (Texture texture : textureMap.values()) {
             texture.dispose();
         }

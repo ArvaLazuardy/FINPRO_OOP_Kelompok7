@@ -1,8 +1,10 @@
 package com.mrpororo.objects.patterns.boss.attacks;
 
 import com.badlogic.gdx.math.MathUtils;
+import com.mrpororo.objects.bullets.Bullet;
 import com.mrpororo.objects.Player;
-import com.mrpororo.objects.enemies.SnowGolem;import com.mrpororo.objects.patterns.boss.BossAttackPattern;
+import com.mrpororo.objects.enemies.SnowGolem;
+import com.mrpororo.objects.patterns.boss.BossAttackPattern;
 
 // Ring of bullets with a gap so player can doge + 1 parryable bullet
 public class RingShotAttack extends BossAttackPattern {
@@ -18,7 +20,7 @@ public class RingShotAttack extends BossAttackPattern {
 
     private int ringsFired;
 
-    public RingShotAttack() { super(1.6f); }
+    public RingShotAttack() { super(1.6f, SnowGolem.Pose.RAISE, WINDUP); }
 
     @Override
     protected void onStart(SnowGolem boss) { ringsFired = 0; }
@@ -26,6 +28,7 @@ public class RingShotAttack extends BossAttackPattern {
     @Override
     protected void onUpdate(SnowGolem boss, float delta) {
         if (ringsFired < RINGS && timer >= WINDUP + ringsFired * INTERVAL) {
+            boss.releasePose(0.12f, ringsFired + 1 < RINGS ? INTERVAL : 0f);
             fireRing(boss);
             ringsFired++;
         }
@@ -65,7 +68,7 @@ public class RingShotAttack extends BossAttackPattern {
             boolean parry = (openIdx == parryPick);
             openIdx++;
             spawnBullet(boss, cx - SIZE / 2f, cy - SIZE / 2f,
-                SPEED * MathUtils.cos(a), SPEED * MathUtils.sin(a), DAMAGE, parry, SIZE, SIZE);
+                SPEED * MathUtils.cos(a), SPEED * MathUtils.sin(a), DAMAGE, parry, SIZE, SIZE, Bullet.GolemVisual.DIRECTIONAL_SPIKE);
         }
     }
 
