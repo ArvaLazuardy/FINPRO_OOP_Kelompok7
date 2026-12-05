@@ -49,6 +49,7 @@ public abstract class BossAttackPattern {
     protected Bullet spawnBullet(SnowGolem boss, float x, float y, float vx, float vy, int damage,
                                  boolean parryable, float w, float h, Bullet.GolemVisual visual) {
         Bullet b = boss.getBulletManager().spawnEnemyBullet(x, y, vx, vy, damage, parryable);
+        b.setImpactSound(Bullet.ImpactSound.BOSS);
         b.setGolemVisual(visual, boss.isPhaseTwo());
         b.setWidth(w);
         b.setHeight(h);

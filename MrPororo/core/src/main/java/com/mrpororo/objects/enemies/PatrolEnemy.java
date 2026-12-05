@@ -1,5 +1,7 @@
 package com.mrpororo.objects.enemies;
 
+import com.mrpororo.objects.bullets.Bullet;
+import com.mrpororo.systems.SoundManager;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.graphics.g2d.Animation;
@@ -56,6 +58,8 @@ public class PatrolEnemy extends Minion {
             var bullet = EntityFactory.createEnemyBullet(bulletManager, bx, by,
                 isFacingRight() ? BULLET_SPEED : -BULLET_SPEED, 0f, BULLET_DAMAGE,
                 MathUtils.randomBoolean(EntityFactory.ENEMY_PARRY_CHANCE), 14f, 14f);
+            bullet.setImpactSound(Bullet.ImpactSound.PATROL_MINION);
+            SoundManager.getInstance().playPatrolShot();
             bullet.setPatrolProjectileAnimation(AssetManager.getInstance().getAnimation(AssetManager.PATROL_BULLET));
             shootTimer = SHOOT_INTERVAL;
             shotTime = 0f;

@@ -1,5 +1,6 @@
 package com.mrpororo.objects.patterns.boss.attacks;
 
+import com.mrpororo.systems.SoundManager;
 import com.badlogic.gdx.math.MathUtils;
 import com.mrpororo.objects.bullets.Bullet;
 import com.mrpororo.objects.enemies.SnowGolem;
@@ -27,6 +28,7 @@ public class IceShardAttack extends BossAttackPattern {
             float y = MathUtils.random(g + 8f, g + 260f); // y acak, masih terjangkau lompat
             // NOTICE ME! (PARRY) ROLL PARRYABLE JUGA!
             spawnBullet(boss, boss.getShootX(), y, -SPEED, 0f, DAMAGE, rollParryable(), 44f, 14f, Bullet.GolemVisual.DIRECTIONAL_SPIKE);
+            SoundManager.getInstance().playNormalShot();
             fired++;
         }
         if (fired >= SHOTS && timer >= WINDUP + (SHOTS - 1) * INTERVAL + 0.4f) finished = true;

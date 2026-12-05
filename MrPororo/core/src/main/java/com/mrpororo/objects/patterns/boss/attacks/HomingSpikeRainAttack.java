@@ -1,5 +1,6 @@
 package com.mrpororo.objects.patterns.boss.attacks;
 
+import com.mrpororo.systems.SoundManager;
 import com.badlogic.gdx.math.MathUtils;
 import com.mrpororo.objects.Player;
 import com.mrpororo.objects.bullets.Bullet;
@@ -24,13 +25,22 @@ public class HomingSpikeRainAttack extends BossAttackPattern {
     public HomingSpikeRainAttack() { super(1.5f, SnowGolem.Pose.RAISE, WINDUP); }
 
     @Override
-    protected void onStart(SnowGolem boss) { spawned = 0; }
+    protected void onStart(SnowGolem boss) {
+        spawned = 0;
+        SoundManager.getInstance().startSpikeRain();
+    }
+
+    @Override
+    protected void onFinish(SnowGolem boss) {
+        SoundManager.getInstance().stopSpikeRain();
+    }
 
     @Override
     protected void onUpdate(SnowGolem boss, float delta) {
         if (spawned < SPIKES && timer >= WINDUP + spawned * INTERVAL) {
             if (spawned == 0) boss.releasePose((SPIKES - 1) * INTERVAL + 0.10f, 0f);
             spawnSpike(boss);
+            SoundManager.getInstance().playHomingShot();
             spawned++;
         }
         if (spawned >= SPIKES && timer >= WINDUP + (SPIKES - 1) * INTERVAL + HOVER + 1.2f) finished = true;

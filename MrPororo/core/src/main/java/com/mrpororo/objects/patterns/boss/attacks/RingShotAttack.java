@@ -1,5 +1,6 @@
 package com.mrpororo.objects.patterns.boss.attacks;
 
+import com.mrpororo.systems.SoundManager;
 import com.badlogic.gdx.math.MathUtils;
 import com.mrpororo.objects.bullets.Bullet;
 import com.mrpororo.objects.Player;
@@ -30,6 +31,7 @@ public class RingShotAttack extends BossAttackPattern {
         if (ringsFired < RINGS && timer >= WINDUP + ringsFired * INTERVAL) {
             boss.releasePose(0.12f, ringsFired + 1 < RINGS ? INTERVAL : 0f);
             fireRing(boss);
+            SoundManager.getInstance().playRingShot();
             ringsFired++;
         }
         if (ringsFired >= RINGS && timer >= WINDUP + (RINGS - 1) * INTERVAL + 1.2f) finished = true;

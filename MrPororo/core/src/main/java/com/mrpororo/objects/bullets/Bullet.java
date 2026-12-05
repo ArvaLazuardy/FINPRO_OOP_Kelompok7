@@ -192,6 +192,7 @@ public class Bullet extends GameObject {
         this.active = true;
         this.stateTime = 0f;
         this.movementPattern = null;
+        this.impactSound = ImpactSound.NONE;
         this.parryable = false;
         this.harmless = false;
         this.golemVisual = GolemVisual.NONE;
@@ -204,6 +205,13 @@ public class Bullet extends GameObject {
         init(x, y, vx, vy, damage, type, type == BulletType.PLAYER);
         this.parryable = (type == BulletType.ENEMY_PARRYABLE);
     }
+
+    public enum ImpactSound { NONE, BOSS, CLOUD_MINION, PATROL_MINION }
+
+    private ImpactSound impactSound = ImpactSound.NONE;
+
+    public ImpactSound getImpactSound() { return impactSound; }
+    public void setImpactSound(ImpactSound impactSound) { this.impactSound = impactSound; }
 
     public int getDamage() { return damage; }
     public BulletType getBulletType() { return bulletType; }

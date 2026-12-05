@@ -186,6 +186,7 @@ public class SnowGolem extends Enemy {
 
     @Override
     protected void onDefeated() {
+        if (currentState != null) currentState.exit(this);
         super.onDefeated();
         setPose(Pose.DEATH);
     }

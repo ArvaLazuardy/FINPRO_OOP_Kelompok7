@@ -122,6 +122,7 @@ public class GameScreen implements Screen {
     }
 
     private void stopAbilityEffects() {
+        SoundManager.getInstance().stopEnemyAudio();
         SoundManager.getInstance().stopParry();
         if (timeManager.isFrozen()) SoundManager.getInstance().stopFreezeAudio();
         timeManager.reset();
@@ -200,6 +201,7 @@ public class GameScreen implements Screen {
         if (Gdx.input.isKeyJustPressed(Input.Keys.Q) && parrySystem.isMeterFull() && timeManager.activateFreeze()) {
             parrySystem.consumeFullMeter();
             runTimer.registerFreeze();
+            SoundManager.getInstance().setEnemyAudioPaused(true);
             SoundManager.getInstance().startFreezeAudio();
         }
 
@@ -247,7 +249,12 @@ public class GameScreen implements Screen {
         bulletManager.cleanup(level.getWorldWidth(), level.getWorldHeight());
 
         timeManager.update(Math.max(0f, delta));
-        if (frozenThisFrame && !timeManager.isFrozen()) SoundManager.getInstance().stopFreezeAudio();
+        if (frozenThisFrame && !timeManager.isFrozen()) {
+            SoundManager.getInstance().stopFreezeAudio();
+            if (!player.isDestroyed() && (boss == null || !boss.isDead())) {
+                SoundManager.getInstance().setEnemyAudioPaused(false);
+            }
+        }
 
         if (player.isDestroyed()) {
             runTimer.stop();
@@ -399,7 +406,7 @@ public class GameScreen implements Screen {
 
     @Override public void pause()  { paused = true; levelManager.getCurrentLevel().pause(); }
     @Override public void resume() { paused = false; levelManager.getCurrentLevel().resume(); }
-    @Override public void hide()   { }
+    @Override public void hide()   { SoundManager.getInstance().stopEnemyAudio(); }
 
     @Override
     public void dispose() {

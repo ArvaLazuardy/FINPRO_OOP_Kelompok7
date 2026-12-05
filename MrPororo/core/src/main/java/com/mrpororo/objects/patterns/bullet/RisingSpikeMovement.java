@@ -19,8 +19,16 @@ public class RisingSpikeMovement implements BulletMovementPattern {
     private final float warnTime, riseTime, holdTime, retractTime;
     private final float stubHeight, maxHeight;
 
+    private final Runnable onRise;
+
     public RisingSpikeMovement(float baseX, float warnTime, float riseTime, float holdTime,
                                float retractTime, float stubHeight, float maxHeight) {
+        this(baseX, warnTime, riseTime, holdTime, retractTime, stubHeight, maxHeight, null);
+    }
+
+    public RisingSpikeMovement(float baseX, float warnTime, float riseTime, float holdTime,
+                               float retractTime, float stubHeight, float maxHeight, Runnable onRise) {
+        this.onRise = onRise;
         this.baseX = baseX;
         this.warnTime = warnTime;
         this.riseTime = riseTime;
@@ -60,6 +68,7 @@ public class RisingSpikeMovement implements BulletMovementPattern {
             b.setX(baseX + MathUtils.sin(t * 70f) * 3f);
             b.setHeight(stubHeight);
         } else if (t < riseEnd) {                 // RISE: DANGER
+            if (b.isHarmless() && onRise != null) onRise.run();
             b.setHarmless(false);
             b.setColor(DANGER_COLOR);
             b.setX(baseX);

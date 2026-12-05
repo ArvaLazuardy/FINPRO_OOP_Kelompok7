@@ -38,7 +38,11 @@ public class CollisionReferee {
         boolean hit = false;
         for (Bullet bullet : enemyBullets) {
             if (bullet.isDestroyed() || bullet.isHarmless() || !playerBounds.overlaps(bullet.getCoreHitbox())) continue;
+            float previousHealth = player.getHealth();
             player.takeDamage(bullet.getDamage());
+            if (player.getHealth() < previousHealth) {
+                SoundManager.getInstance().playEnemyImpact(bullet.getImpactSound());
+            }
             bullet.destroy();
             hit = true;
         }

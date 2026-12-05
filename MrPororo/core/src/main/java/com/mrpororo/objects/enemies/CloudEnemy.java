@@ -1,5 +1,6 @@
 package com.mrpororo.objects.enemies;
 
+import com.mrpororo.systems.SoundManager;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -31,6 +32,7 @@ public class CloudEnemy extends Minion {
     private final MinionMovement flee = new FleeMovement(255f);
 
     private float cooldown = 0.8f, windup;
+    private long windupId = -1L;
     private boolean winding;
     private int shotsFired;
 
@@ -55,6 +57,7 @@ public class CloudEnemy extends Minion {
         if (winding) {                               // fase: windup (diam)
             windup -= delta;
             if (windup <= 0f) {
+                stopWindupSound();
                 fireHoming();
                 winding = false;
                 color = IDLE_COLOR;
@@ -67,6 +70,7 @@ public class CloudEnemy extends Minion {
 
         cooldown -= delta;                           // fase: kejar x player
         if (cooldown <= 0f && Math.abs(dx) <= ALIGN_TOLERANCE) {
+            windupId = SoundManager.getInstance().startCloudWindup();
             winding = true;
             windup = WINDUP;
             color = WINDUP_COLOR;
@@ -83,9 +87,22 @@ public class CloudEnemy extends Minion {
         drawWithHitFlash(batch, frame, x + (width - size) / 2f, y + (height - size) / 2f, size, size);
     }
 
+    private void stopWindupSound() {
+        SoundManager.getInstance().stopCloudWindup(windupId);
+        windupId = -1L;
+    }
+
+    @Override
+    public void destroy() {
+        stopWindupSound();
+        super.destroy();
+    }
+
     private void fireHoming() {
         Bullet orb = EntityFactory.createEnemyBullet(bulletManager,
             x + width / 2f - 13f, y - 20f, 0f, -ORB_SPEED, ORB_DAMAGE, true, 26f, 26f);
+        orb.setImpactSound(Bullet.ImpactSound.CLOUD_MINION);
+        SoundManager.getInstance().playCloudShot();
         orb.setAnimation(AssetManager.getInstance().getAnimation(AssetManager.CLOUD_BULLET));
         orb.setMovementPattern(new HomingMovement(target, ORB_SPEED, ORB_TURN_RATE, ORB_LIFETIME));
     }

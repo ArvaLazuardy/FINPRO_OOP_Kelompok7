@@ -50,6 +50,7 @@ public abstract class BossState {
     }
 
     public void exit(SnowGolem boss) {
+        if (current != null) current.onFinish(boss);
         current = null;
     }
 

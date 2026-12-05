@@ -1,5 +1,6 @@
 package com.mrpororo.objects.patterns.boss.attacks;
 
+import com.mrpororo.systems.SoundManager;
 import com.mrpororo.objects.bullets.Bullet;
 import com.mrpororo.objects.enemies.SnowGolem;
 import com.mrpororo.objects.patterns.boss.BossAttackPattern;
@@ -35,6 +36,7 @@ public class SlowHomingAttack extends BossAttackPattern {
             boss.releasePose(0.12f, SECOND_DELAY);
             spawnHoming(boss, g + 100f); // ADJUSTABLE y
             spawnHoming(boss, g + 220f);
+            SoundManager.getInstance().playHomingShot();
             firedFirst = true;
         }
 
@@ -42,6 +44,7 @@ public class SlowHomingAttack extends BossAttackPattern {
         if (!firedSecond && timer >= WINDUP + SECOND_DELAY) {
             boss.releasePose(0.12f, 0f);
             spawnHoming(boss, g + 150f);
+            SoundManager.getInstance().playHomingShot();
             firedSecond = true;
         }
 
