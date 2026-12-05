@@ -18,6 +18,7 @@
             <option value="$PROJECT_DIR$/MrPororo" />
             <option value="$PROJECT_DIR$/MrPororo/core" />
             <option value="$PROJECT_DIR$/MrPororo/lwjgl3" />
+            <option value="$PROJECT_DIR$/MrPororo/teavm" />
           </set>
         </option>
       </GradleProjectSettings>

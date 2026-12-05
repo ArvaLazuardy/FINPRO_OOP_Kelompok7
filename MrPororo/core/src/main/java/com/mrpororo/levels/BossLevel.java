@@ -29,7 +29,7 @@ public class BossLevel extends Level {
         worldWidth = terrain.width();
         spawnX = 64f;
         spawnY = start.getSurfaceY();
-        boss = EntityFactory.createBoss(shelf.getX() + 48f, shelf.getSurfaceY());
+        boss = EntityFactory.createBoss(shelf.getX() + 48f, shelf.getSurfaceY() -12f);
         boss.setGroundSurface(terrain::groundAt);
     }
 

@@ -30,7 +30,7 @@ public class TestLevel extends Level {
         platforms.add(EntityFactory.createPlatform(260f, 185f, 170f, 24f, AssetManager.SNOW_LEDGE));
         platforms.add(EntityFactory.createPlatform(550f, 265f, 165f, 24f, AssetManager.SNOW_LEDGE));
 
-        boss = EntityFactory.createBoss(720f, GROUND_TOP); // diam di kanan, berdiri di tanah
+        boss = EntityFactory.createBoss(720f, GROUND_TOP -12f); // diam di kanan, berdiri di tanah
     }
 
     @Override
