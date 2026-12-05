@@ -38,14 +38,12 @@ configure(subprojects) {
     File assetsFolder = new File("${project.rootDir}/assets/")
     // projectFolder/assets/assets.txt
     File assetsFile = new File(assetsFolder, "assets.txt")
-    // delete that file in case we've already created it
-    assetsFile.delete()
-
-    // iterate through all files inside that folder
-    // convert it to a relative path
-    // and append it to the file assets.txt
-    fileTree(assetsFolder).collect { assetsFolder.relativePath(it) }.sort().each {
-      assetsFile.append(it + "\n")
+    // Avoid notifying TeaVM's file watcher when the asset list is unchanged.
+    def assetPaths = fileTree(assetsFolder).matching { exclude 'assets.txt' }
+      .collect { assetsFolder.relativePath(it) }.sort()
+    def manifest = assetPaths.collect { it + "\n" }.join()
+    if (!assetsFile.exists() || assetsFile.getText('UTF-8') != manifest) {
+      assetsFile.setText(manifest, 'UTF-8')
     }
   }
   processResources.dependsOn 'generateAssetList'
@@ -64,6 +62,7 @@ subprojects {
     mavenLocal()
     maven { url = 'https://central.sonatype.com/repository/maven-snapshots/' }
     maven { url = 'https://jitpack.io' }
+    maven { url = 'https://teavm.org/maven/repository/' }
   }
 }
 
