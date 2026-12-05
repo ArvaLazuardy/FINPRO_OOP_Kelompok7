@@ -47,6 +47,8 @@ public class AssetManager {
     public static final String PATROL_SHOOT = "patrol_shoot";
     public static final String PATROL_DEATH = "patrol_death";
 
+    public static final String PATROL_BULLET = "patrol_bullet";
+    public static final String CLOUD_BULLET = "cloud_bullet";
     public static final String CLOUD_SHOOT = "cloud_shoot";
 
     public static final String GOLEM_IDLE = "golem_idle";
@@ -431,6 +433,22 @@ public class AssetManager {
             "Shoot", 9, 0.6f / 9f, Animation.PlayMode.NORMAL);
         registerHudAssets();
         registerPatrolAssets();
+        if (registerAnimationFromFiles(PATROL_BULLET, "minion/", "bullet-minion",
+                                      4, 0.10f, Animation.PlayMode.LOOP)) {
+            TextureRegion[] frames = getAnimation(PATROL_BULLET).getKeyFrames();
+            // Trim each frame to its visible trail so the shot stays centered on its hitbox.
+            frames[0].setRegion(527, 506, 337, 264);
+            frames[1].setRegion(407, 527, 453, 230);
+            frames[2].setRegion(201, 545, 666, 209);
+            frames[3].setRegion(8, 336, 1115, 608);
+        }
+        if (registerAnimationFromFiles(CLOUD_BULLET, "Awan/The storm cloud monster is def/", "Deaf",
+                                      9, 0.10f, Animation.PlayMode.LOOP)) {
+            // Shared bounds of all nine frames preserve the movement inside the animation.
+            for (TextureRegion frame : getAnimation(CLOUD_BULLET).getKeyFrames()) {
+                frame.setRegion(9, 11, 50, 46);
+            }
+        }
         registerPlayerAssets();
         registerGolemAssets();
         if (hitFlashShader == null) {

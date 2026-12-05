@@ -86,6 +86,7 @@ public class CloudEnemy extends Minion {
     private void fireHoming() {
         Bullet orb = EntityFactory.createEnemyBullet(bulletManager,
             x + width / 2f - 13f, y - 20f, 0f, -ORB_SPEED, ORB_DAMAGE, true, 26f, 26f);
+        orb.setAnimation(AssetManager.getInstance().getAnimation(AssetManager.CLOUD_BULLET));
         orb.setMovementPattern(new HomingMovement(target, ORB_SPEED, ORB_TURN_RATE, ORB_LIFETIME));
     }
 }

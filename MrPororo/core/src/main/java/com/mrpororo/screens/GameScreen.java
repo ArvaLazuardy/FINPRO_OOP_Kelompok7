@@ -318,7 +318,7 @@ public class GameScreen implements Screen {
         if (!player.hasVisual()) player.render(shapeRenderer);
 
         for (Bullet bullet : bulletManager.getActiveEnemyBullets()) {
-            if (bullet.isDestroyed() || bullet.hasGolemVisual()) continue;
+            if (bullet.isDestroyed() || bullet.hasEnemyVisual()) continue;
             shapeRenderer.setColor(bullet.getColor());
             shapeRenderer.rect(bullet.getX(), bullet.getY(), bullet.getWidth(), bullet.getHeight());
         }
@@ -335,7 +335,7 @@ public class GameScreen implements Screen {
         batch.begin();
         player.render(batch);
         for (Bullet bullet : bulletManager.getActiveEnemyBullets()) {
-            if (!bullet.isDestroyed() && bullet.hasGolemVisual()) bullet.render(batch);
+            if (!bullet.isDestroyed() && bullet.hasEnemyVisual()) bullet.render(batch);
         }
         if (hasBulletSprite) {
             for (Bullet bullet : bulletManager.getActivePlayerBullets()) {

@@ -39,6 +39,12 @@ public class Bullet extends GameObject {
     }
     private GolemVisual golemVisual = GolemVisual.NONE;
     private boolean golemPhaseTwo;
+    private boolean mirrorWithVelocity;
+
+    public void setPatrolProjectileAnimation(Animation<TextureRegion> frames) {
+        setAnimation(frames);
+        mirrorWithVelocity = true;
+    }
 
     public void setGolemVisual(GolemVisual visual, boolean phaseTwo) {
         golemVisual = visual;
@@ -55,6 +61,22 @@ public class Bullet extends GameObject {
         if (golemVisual == GolemVisual.FLOOR_SPIKE && movementPattern instanceof RisingSpikeMovement
             && ((RisingSpikeMovement) movementPattern).isWarning(stateTime)) return false;
         return getGolemAnimation() != null;
+    }
+
+    public boolean hasEnemyVisual() {
+        return sprite != null || animation != null || hasGolemVisual();
+    }
+
+    private void renderMinionProjectile(SpriteBatch batch) {
+        TextureRegion frame = animation == null ? sprite : animation.getKeyFrame(stateTime);
+        float scale = Math.min(width / frame.getRegionWidth(), height / frame.getRegionHeight());
+        float w = frame.getRegionWidth() * scale;
+        float h = frame.getRegionHeight() * scale;
+        float left = x + (width - w) / 2f;
+        float bottom = y + (height - h) / 2f;
+        // Patrol art faces right. The animated cloud stays upright as its orb homes.
+        if (mirrorWithVelocity && vx < 0f) batch.draw(frame, left + w, bottom, -w, h);
+        else batch.draw(frame, left, bottom, w, h);
     }
 
     private void renderGolemVisual(SpriteBatch batch) {
@@ -133,7 +155,7 @@ public class Bullet extends GameObject {
         if (!active || batch == null) return;
         if (!playerBullet) {
             if (hasGolemVisual()) renderGolemVisual(batch);
-            else super.render(batch);
+            else if (sprite != null || animation != null) renderMinionProjectile(batch);
             return;
         }
         TextureRegion frame = AssetManager.getInstance().getRegion(AssetManager.PLAYER_BULLET);
@@ -174,6 +196,7 @@ public class Bullet extends GameObject {
         this.harmless = false;
         this.golemVisual = GolemVisual.NONE;
         this.golemPhaseTwo = false;
+        this.mirrorWithVelocity = false;
     }
 
     /** Overload yang dipakai BulletManager / EntityFactory. */

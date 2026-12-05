@@ -53,9 +53,10 @@ public class PatrolEnemy extends Minion {
         if (shootTimer <= 0f && dist <= SHOOT_RANGE) {
             float bx = isFacingRight() ? x + width : x - 14f;
             float by = y + height * 0.5f - 7f;
-            EntityFactory.createEnemyBullet(bulletManager, bx, by,
+            var bullet = EntityFactory.createEnemyBullet(bulletManager, bx, by,
                 isFacingRight() ? BULLET_SPEED : -BULLET_SPEED, 0f, BULLET_DAMAGE,
                 MathUtils.randomBoolean(EntityFactory.ENEMY_PARRY_CHANCE), 14f, 14f);
+            bullet.setPatrolProjectileAnimation(AssetManager.getInstance().getAnimation(AssetManager.PATROL_BULLET));
             shootTimer = SHOOT_INTERVAL;
             shotTime = 0f;
         }
