@@ -14,10 +14,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api")
-@CrossOrigin(origins = {
-        "http://localhost:8180",
-        "http://localhost:8080"
-})
+@CrossOrigin(origins = "*")
 public class LeaderboardController {
 
     private final LeaderboardService service;
