@@ -44,9 +44,7 @@ public class AssetManager {
     public static final String HUD_ENERGY = "hud_energy_";
     public static final String HUD_COOLDOWN = "hud_cooldown_";
     public static final String PATROL_WALK = "patrol_walk";
-    public static final String PATROL_WALK_HIT = "patrol_walk_hit";
     public static final String PATROL_SHOOT = "patrol_shoot";
-    public static final String PATROL_SHOOT_HIT = "patrol_shoot_hit";
     public static final String PATROL_DEATH = "patrol_death";
 
     public static final String CLOUD_SHOOT = "cloud_shoot";
@@ -286,9 +284,7 @@ public class AssetManager {
 
     private void registerPatrolAssets() {
         registerAnimationFromFiles(PATROL_WALK, "minion/", "minion", 8, 0.10f, Animation.PlayMode.LOOP);
-        registerAnimationFromFiles(PATROL_WALK_HIT, "minion/", "minion", "-hit.png", 8, 0.10f, Animation.PlayMode.LOOP);
         registerAnimationFromFiles(PATROL_SHOOT, "minion/", "minion-shoot", 2, 0.09f, Animation.PlayMode.NORMAL);
-        registerAnimationFromFiles(PATROL_SHOOT_HIT, "minion/", "minion-shoot", "-hit.png", 2, 0.09f, Animation.PlayMode.NORMAL);
         registerAnimationFromFiles(PATROL_DEATH, "minion/", "minion-dying", 3, 0.14f, Animation.PlayMode.NORMAL);
     }
 

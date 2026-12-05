@@ -28,6 +28,7 @@ public abstract class Enemy extends GameObject {
         if (amount <= 0 || !active || isDead()) return;
 
         health -= amount;
+        triggerHitFlash();
         if (health <= 0) {
             health = 0;
             onDefeated();

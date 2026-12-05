@@ -16,24 +16,19 @@ public class PatrolEnemy extends Minion {
     private static final float BULLET_SPEED = 220f;
     private static final int BULLET_DAMAGE = 1;
 
-    private final Animation<TextureRegion> walkHit;
     private final Animation<TextureRegion> shoot;
-    private final Animation<TextureRegion> shootHit;
     private final Animation<TextureRegion> death;
     private float shotTime = Float.POSITIVE_INFINITY;
-    private float hitRemaining;
     private boolean walking;
 
     private float shootTimer = SHOOT_INTERVAL;
 
     public PatrolEnemy(float x, float y, float leftBound, float rightBound) {
-        super(x, y, WIDTH, 48f, 30, 10, 70f, new Color(0.9f, 0.4f, 0.2f, 1f));
+        super(x, y, WIDTH, 48f, 30, 5, 70f, new Color(0.9f, 0.4f, 0.2f, 1f));
         setMovement(new PatrolMovement(leftBound, rightBound));
         AssetManager assets = AssetManager.getInstance();
         setAnimation(assets.getAnimation(AssetManager.PATROL_WALK));
-        walkHit = assets.getAnimation(AssetManager.PATROL_WALK_HIT);
         shoot = assets.getAnimation(AssetManager.PATROL_SHOOT);
-        shootHit = assets.getAnimation(AssetManager.PATROL_SHOOT_HIT);
         death = assets.getAnimation(AssetManager.PATROL_DEATH);
         if (animation == null) setSprite(assets.getRegion(AssetManager.PATROL_SHOOT));
     }
@@ -51,7 +46,6 @@ public class PatrolEnemy extends Minion {
         super.update(delta);
         walking = x != previousX;
         shotTime += delta;
-        hitRemaining = Math.max(0f, hitRemaining - delta);
         if (bulletManager == null || target == null) return;
 
         shootTimer -= delta;
@@ -65,13 +59,6 @@ public class PatrolEnemy extends Minion {
             shootTimer = SHOOT_INTERVAL;
             shotTime = 0f;
         }
-    }
-
-    @Override
-    public void takeDamage(int amount) {
-        int previous = health;
-        super.takeDamage(amount);
-        if (health > 0 && health < previous) hitRemaining = 0.15f;
     }
 
     @Override
@@ -91,10 +78,9 @@ public class PatrolEnemy extends Minion {
         if (isDead()) {
             frame = death.getKeyFrame(stateTime);
         } else if (shoot != null && shotTime < shoot.getAnimationDuration()) {
-            frame = (hitRemaining > 0f && shootHit != null ? shootHit : shoot).getKeyFrame(shotTime);
+            frame = shoot.getKeyFrame(shotTime);
         } else if (animation != null) {
-            frame = (hitRemaining > 0f && walkHit != null ? walkHit : animation)
-                .getKeyFrame(walking ? stateTime : 0f);
+            frame = animation.getKeyFrame(walking ? stateTime : 0f);
         } else {
             frame = sprite;
         }
@@ -106,7 +92,7 @@ public class PatrolEnemy extends Minion {
         float direction = isFacingRight() ? 1f : -1f;
         float drawX = x + width / 2f - direction * 645f * scale;
         float drawY = y - (frame.getRegionHeight() - 835f) * scale;
-        batch.draw(frame, drawX, drawY, direction * frame.getRegionWidth() * scale,
+        drawWithHitFlash(batch, frame, drawX, drawY, direction * frame.getRegionWidth() * scale,
             frame.getRegionHeight() * scale);
     }
 }

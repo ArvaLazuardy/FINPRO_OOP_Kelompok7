@@ -1,7 +1,6 @@
 package com.mrpororo.objects.enemies;
 
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.glutils.ShaderProgram;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -48,10 +47,9 @@ public class SnowGolem extends Enemy {
         }
     }
 
-    private static final float FLASH_DURATION = 0.10f;
     private static final float RECOVERY = 0.24f;
     private Pose pose = Pose.IDLE;
-    private float visualTime, flashRemaining;
+    private float visualTime;
     private float windup, hold, repeatAfter;
     private boolean released;
     private static final Color PHASE_TWO_FALLBACK = new Color(0.65f, 0.35f, 1f, 1f);
@@ -187,16 +185,9 @@ public class SnowGolem extends Enemy {
     public boolean hasVisual() { return getVisualAnimation() != null; }
 
     @Override
-    public void takeDamage(int amount) {
-        int previousHealth = health;
-        super.takeDamage(amount);
-        if (health >= previousHealth) return;
-        flashRemaining = FLASH_DURATION;
-        if (isDead()) setPose(Pose.DEATH);
-    }
-
-    public void updateHitFlash(float gameplayDelta) {
-        flashRemaining = Math.max(0f, flashRemaining - gameplayDelta);
+    protected void onDefeated() {
+        super.onDefeated();
+        setPose(Pose.DEATH);
     }
 
     public void updateDeathAnimation(float delta) {
@@ -220,22 +211,6 @@ public class SnowGolem extends Enemy {
         float drawY = y - (frame.getRegionHeight() - pose.baseline[index]) * scale;
         float drawWidth = frame.getRegionWidth() * scale;
         float drawHeight = frame.getRegionHeight() * scale;
-        if (flashRemaining <= 0f) {
-            batch.draw(frame, drawX, drawY, drawWidth, drawHeight);
-            return;
-        }
-
-        ShaderProgram previous = batch.getShader();
-        float color = batch.getPackedColor();
-        ShaderProgram flash = AssetManager.getInstance().getHitFlashShader();
-        batch.setShader(flash);
-        try {
-            batch.setColor(Color.WHITE);
-            flash.setUniformf("u_flash", 0.72f * Math.min(1f, 2f * flashRemaining / FLASH_DURATION));
-            batch.draw(frame, drawX, drawY, drawWidth, drawHeight);
-        } finally {
-            batch.setShader(previous);
-            batch.setPackedColor(color);
-        }
+        drawWithHitFlash(batch, frame, drawX, drawY, drawWidth, drawHeight);
     }
 }

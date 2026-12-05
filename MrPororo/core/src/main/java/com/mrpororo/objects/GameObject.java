@@ -6,8 +6,41 @@ import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.graphics.glutils.ShaderProgram;
+import com.mrpororo.systems.AssetManager;
 
 public abstract class GameObject implements Collidable {
+
+    private static final float FLASH_DURATION = 0.10f;
+    private static final float FLASH_INTENSITY = 0.72f;
+    private float flashRemaining;
+
+    protected final void triggerHitFlash() {
+        flashRemaining = FLASH_DURATION;
+    }
+
+    public final void updateHitFlash(float gameplayDelta) {
+        flashRemaining = Math.max(0f, flashRemaining - gameplayDelta);
+    }
+
+    protected final void drawWithHitFlash(SpriteBatch batch, TextureRegion frame, float x, float y,
+                                          float width, float height) {
+        if (flashRemaining <= 0f) {
+            batch.draw(frame, x, y, width, height);
+            return;
+        }
+        ShaderProgram previous = batch.getShader();
+        ShaderProgram flash = AssetManager.getInstance().getHitFlashShader();
+        // Switching shaders flushes queued sprites. Keep the caller's packed color throughout.
+        batch.setShader(flash);
+        try {
+            float fade = Math.min(1f, 2f * flashRemaining / FLASH_DURATION);
+            flash.setUniformf("u_flash", FLASH_INTENSITY * fade);
+            batch.draw(frame, x, y, width, height);
+        } finally {
+            batch.setShader(previous);
+        }
+    }
 
     protected float x;
     protected float y;
@@ -60,10 +93,10 @@ public abstract class GameObject implements Collidable {
             TextureRegion frame =
                 animation.getKeyFrame(stateTime, true);
 
-            batch.draw(frame, x, y, width, height);
+            drawWithHitFlash(batch, frame, x, y, width, height);
 
         } else if (sprite != null) {
-            batch.draw(sprite, x, y, width, height);
+            drawWithHitFlash(batch, sprite, x, y, width, height);
         }
     }
 

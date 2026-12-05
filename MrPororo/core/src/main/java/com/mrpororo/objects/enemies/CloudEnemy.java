@@ -35,7 +35,7 @@ public class CloudEnemy extends Minion {
     private int shotsFired;
 
     public CloudEnemy(float x, float y) {
-        super(x, y, 90f, 50f, 20, 10, 170f, IDLE_COLOR);
+        super(x, y, 90f, 50f, 20, 5, 170f, IDLE_COLOR);
         setMovement(chase);
         setAnimation(AssetManager.getInstance().getAnimation(AssetManager.CLOUD_SHOOT));
     }
@@ -80,7 +80,7 @@ public class CloudEnemy extends Minion {
         TextureRegion frame = animation.getKeyFrame(winding ? WINDUP - windup : 0f, false);
         // The body is centered inside a padded 68px frame; lightning extends below it.
         float size = height * 68f / 40f;
-        batch.draw(frame, x + (width - size) / 2f, y + (height - size) / 2f, size, size);
+        drawWithHitFlash(batch, frame, x + (width - size) / 2f, y + (height - size) / 2f, size, size);
     }
 
     private void fireHoming() {

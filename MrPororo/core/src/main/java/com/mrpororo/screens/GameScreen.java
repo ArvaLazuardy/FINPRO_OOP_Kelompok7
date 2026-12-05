@@ -156,6 +156,9 @@ public class GameScreen implements Screen {
         }
         Level level = levelManager.getCurrentLevel();
 
+        player.updateHitFlash(dt);
+        level.updateHitFlashes(dt);
+
         if (player.isDestroyed() || level.isCompleted()) {
             if (player.isDestroyed()) player.updateDeathAnimation(dt);
             renderWorld();

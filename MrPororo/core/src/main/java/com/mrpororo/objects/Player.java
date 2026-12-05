@@ -218,8 +218,8 @@ public class Player extends GameObject {
         float drawY = y - drawHeight * (220f / 1254f);
 
         // The TextureRegion overload handles vertical UVs. Mirror only X.
-        if (facingRight) batch.draw(frame, drawX, drawY, drawWidth, drawHeight);
-        else batch.draw(frame, drawX + drawWidth, drawY, -drawWidth, drawHeight);
+        if (facingRight) drawWithHitFlash(batch, frame, drawX, drawY, drawWidth, drawHeight);
+        else drawWithHitFlash(batch, frame, drawX + drawWidth, drawY, -drawWidth, drawHeight);
     }
 
     public boolean isRolling() {
@@ -268,7 +268,9 @@ public class Player extends GameObject {
     public void takeDamage(float damage) {
         if (damage <= 0 || !active) return;
 
+        float previousHealth = health;
         health -= damage;
+        if (health < previousHealth) triggerHitFlash();
         if (health <= 0) {
             health = 0;
             destroy();
