@@ -55,10 +55,18 @@ public class SoundManager {
         }
     }
 
+    // BGM
     public void loadBgm(String path) {
+        if (bgm != null) {
+            bgm.stop();
+            bgm.dispose();
+            bgm = null;
+        }
+        if (!Gdx.files.internal(path).exists()) return; // don't crash if the file is missing
         bgm = Gdx.audio.newMusic(Gdx.files.internal(path));
+        bgm.setLooping(true);
+        bgm.setVolume(0.5f); // adjust to taste
     }
-
     public void init() {
         for (int i = 1; i <= 8; i++) {
             loadOptionalSound("player_walk" + i, "audio/player_walk" + i + ".mp3");
@@ -96,6 +104,9 @@ public class SoundManager {
             freezeLoop.setVolume(0.18f);
         }
     }
+
+
+
 
     public void playSfx(String key) {
         Sound sound = sounds.get(key);

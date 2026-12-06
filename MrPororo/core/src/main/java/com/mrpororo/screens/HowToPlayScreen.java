@@ -16,6 +16,7 @@ import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.mrpororo.Main;
 import com.mrpororo.systems.AssetManager;
+import com.mrpororo.systems.SoundManager;
 
 public class HowToPlayScreen implements Screen {
 
@@ -64,9 +65,8 @@ public class HowToPlayScreen implements Screen {
 
         @Override
         public boolean keyDown(int keycode) {
-
+            SoundManager.getInstance().stopBgm();
             game.setScreen(new GameScreen(game));
-
             return true;
         }
     };
