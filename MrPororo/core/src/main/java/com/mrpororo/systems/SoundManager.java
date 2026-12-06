@@ -25,6 +25,9 @@ public class SoundManager {
     private static final float PATROL_SHOT_VOLUME = 0.30f;
     private static final float MINION_IMPACT_VOLUME = 0.35f;
 
+    // pause related
+    private boolean bgmPausedByMenu, freezeLoopPausedByMenu;
+
     private static final String RAIN = "boss_fallingspikebackgroundaudio";
     private static final String CLOUD_WINDUP = "cloud_minion_shoot_windup";
     private int nextBossImpact = 1;
@@ -310,6 +313,23 @@ public class SoundManager {
         playSfx("freeze_end");
     }
 
+
+
+
+    // pause
+    /** Pauses/resumes BGM and the time-freeze loop for the pause menu. */
+    public void setPaused(boolean paused) {
+        if (paused) {
+            bgmPausedByMenu = bgm != null && bgm.isPlaying();
+            if (bgmPausedByMenu) bgm.pause();
+            freezeLoopPausedByMenu = freezeLoop != null && freezeLoop.isPlaying();
+            if (freezeLoopPausedByMenu) freezeLoop.pause();
+        } else {
+            if (bgmPausedByMenu && bgm != null) bgm.play();
+            if (freezeLoopPausedByMenu && freezeLoop != null) freezeLoop.play();
+            bgmPausedByMenu = freezeLoopPausedByMenu = false;
+        }
+    }
 
     public void dispose() {
         stopEnemyAudio();

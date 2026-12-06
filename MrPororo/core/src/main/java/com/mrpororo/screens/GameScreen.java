@@ -25,6 +25,8 @@ import com.mrpororo.ui.GameHUD;
 import com.mrpororo.ui.LeaderboardPanel;
 import com.mrpororo.objects.enemies.SnowGolem;
 import com.mrpororo.ui.GameOverOverlay;
+import com.mrpororo.ui.PauseOverlay;
+
 
 public class GameScreen implements Screen {
 
@@ -45,7 +47,8 @@ public class GameScreen implements Screen {
     private final BulletManager bulletManager;
     private final CollisionReferee collisionReferee;
 
-
+    private final PauseOverlay pauseOverlay = new PauseOverlay();
+    private boolean userPaused;
 
 
 
@@ -157,6 +160,10 @@ public class GameScreen implements Screen {
     @Override
     public void render(float delta) {
         if (paused) return;
+        if (userPaused) {
+            updatePauseMenu();
+            return;
+        }
         SoundManager.getInstance().update(delta);
         if (leaderboardPanel.isOpen()) {
             if (leaderboardPanel.canLeave() && Gdx.input.isKeyJustPressed(Input.Keys.R)) {
@@ -206,6 +213,15 @@ public class GameScreen implements Screen {
             }
             return;
         }
+
+        // Pause related
+        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
+            setUserPaused(true);
+            renderWorld(0f);
+            pauseOverlay.render(batch, shapeRenderer);
+            return;
+        }
+
 
         boolean wasParrying = parrySystem.isParryActive();
         parrySystem.update(dt);
@@ -327,6 +343,33 @@ public class GameScreen implements Screen {
         renderWorld(delta);
     }
 
+    // PAUSEz
+    private void updatePauseMenu() {
+        PauseOverlay.Action action = pauseOverlay.update();
+        if (action == PauseOverlay.Action.MAIN_MENU) {
+            returnToMainMenu();
+            return;
+        }
+        if (action == PauseOverlay.Action.RESUME) setUserPaused(false);
+
+        renderWorld(0f); // delta 0 keeps the freeze overlay animation still
+        if (userPaused) pauseOverlay.render(batch, shapeRenderer);
+    }
+
+    private void setUserPaused(boolean value) {
+        if (userPaused == value) return;
+        userPaused = value;
+        SoundManager sm = SoundManager.getInstance();
+        sm.setPaused(value);
+        if (value) {
+            pauseOverlay.reset();
+            sm.setEnemyAudioPaused(true);
+        } else if (!timeManager.isFrozen()) {
+            // If Time Freeze is active, enemy audio stays paused until the freeze ends.
+            sm.setEnemyAudioPaused(false);
+        }
+    }
+
     // RETURN MAIN MENU FOR GAME OVER
     private void returnToMainMenu() {
         game.setScreen(new MainMenuScreen(game));
@@ -440,6 +483,7 @@ public class GameScreen implements Screen {
     @Override
     public void resize(int width, int height) {
         viewport.update(width, height, true);
+        pauseOverlay.resize(width, height);
         leaderboardPanel.resize(width, height);
         updateCamera();
     }
@@ -455,6 +499,7 @@ public class GameScreen implements Screen {
     public void dispose() {
         stopAbilityEffects();
         levelManager.dispose();
+        pauseOverlay.dispose();
         leaderboardPanel.dispose();
         hud.dispose();
         freezeOverlay.reset();
