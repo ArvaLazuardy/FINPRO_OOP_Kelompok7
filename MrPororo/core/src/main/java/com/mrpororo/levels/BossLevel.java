@@ -1,21 +1,27 @@
 package com.mrpororo.levels;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.mrpororo.objects.Platform;
 import com.mrpororo.objects.enemies.SnowGolem;
+import com.mrpororo.systems.AssetManager;
 import com.mrpororo.systems.EntityFactory;
 
 public class BossLevel extends Level {
 
+    private static final String BACKGROUND_PATH = "finalBossBG.png";
+
     private SnowTerrain terrain;
+    private Texture backgroundTexture;
 
     private SnowGolem boss;
 
     @Override
     public void load() {
         resetLevel();
+        backgroundTexture = AssetManager.getInstance().loadTexture(BACKGROUND_PATH);
         terrain = new SnowTerrain(platforms);
         // Tread boundaries line up with the 96-unit floor-spike lanes.
         Platform start = terrain.ground(6, 96);
@@ -51,6 +57,9 @@ public class BossLevel extends Level {
     @Override
     public void render(SpriteBatch batch, ShapeRenderer renderer) {
         batch.begin();
+        if (backgroundTexture != null) {
+            batch.draw(backgroundTexture, 0f, 0f, worldWidth, worldHeight);
+        }
         terrain.render(batch);
         if (boss != null && boss.hasVisual()) boss.render(batch);
         batch.end();
