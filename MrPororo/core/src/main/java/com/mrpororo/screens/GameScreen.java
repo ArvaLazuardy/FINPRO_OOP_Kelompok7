@@ -149,7 +149,8 @@ public class GameScreen implements Screen {
         Level level = levelManager.getCurrentLevel();
         player = EntityFactory.createPlayer(level.getSpawnX(), level.getSpawnY());
         player.setWorldWidth(level.getWorldWidth());
-        player.setJumpForce(550f); // supaya bisa mencapai ledge
+        player.setGravity(1500f);
+        player.setJumpForce(710f); // supaya bisa mencapai ledge
         updateCamera();
     }
 
