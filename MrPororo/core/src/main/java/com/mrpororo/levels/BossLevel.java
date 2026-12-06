@@ -55,19 +55,12 @@ public class BossLevel extends Level {
         if (boss != null && boss.hasVisual()) boss.render(batch);
         batch.end();
 
-        if (boss == null) return;
-
-        renderer.begin(ShapeRenderer.ShapeType.Filled);
-        if (!boss.hasVisual()) boss.render(renderer);
-
-        // boss health bar (kanan atas)
-        float ratio = (float) boss.getHealth() / boss.getMaxHealth();
-        float barX = worldWidth - 20f - 400f, barY = worldHeight - 40f;
-        renderer.setColor(0.15f, 0.15f, 0.15f, 1f);
-        renderer.rect(barX - 2f, barY - 2f, 404f, 20f);
-        renderer.setColor(0.8f, 0.15f, 0.15f, 1f);
-        renderer.rect(barX, barY, 400f * ratio, 16f);
-        renderer.end();
+        // Fallback rectangle only if the boss has no sprite
+        if (boss != null && !boss.hasVisual()) {
+            renderer.begin(ShapeRenderer.ShapeType.Filled);
+            boss.render(renderer);
+            renderer.end();
+        }
     }
 
     public SnowGolem getBoss() { return boss; }
