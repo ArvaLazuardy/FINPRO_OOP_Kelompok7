@@ -116,6 +116,16 @@ public class GameScreen implements Screen {
     }
 
     private void resetLevelState() {
+
+        // GAME OVER FADE
+        SoundManager sm = SoundManager.getInstance();
+        if (levelManager.getCurrentType() == LevelManager.LevelType.BOSS) {
+            sm.loadBgm("audio/bgm/boss.mp3", 0.4f); // volume to taste
+            sm.playBgm();
+        } else {
+            sm.stopBgm();
+        }
+
         gameOver.reset(); // gameover
         freezeOverlay.reset();
         stopAbilityEffects();
@@ -146,6 +156,7 @@ public class GameScreen implements Screen {
     @Override
     public void render(float delta) {
         if (paused) return;
+        SoundManager.getInstance().update(delta);
         if (leaderboardPanel.isOpen()) {
             if (leaderboardPanel.canLeave() && Gdx.input.isKeyJustPressed(Input.Keys.R)) {
                 startRankedRun();
@@ -276,6 +287,7 @@ public class GameScreen implements Screen {
         if (player.isDestroyed()) {
             runTimer.stop();
             stopAbilityEffects();
+            SoundManager.getInstance().fadeOutBgm(1.5f); // <- new
             parrySuccessPlaying = false;
             renderWorld(delta);
             return;

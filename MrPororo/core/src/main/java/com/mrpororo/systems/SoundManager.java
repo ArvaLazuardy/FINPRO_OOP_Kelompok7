@@ -30,7 +30,13 @@ public class SoundManager {
     private int nextBossImpact = 1;
     private int nextRing = 1;
     private long rainId = -1L;
+
+    private float bgmVolume = 0.5f;
+    private boolean bgmFading;
+    private float bgmFadeTime, bgmFadeDuration;
     private Music bgm;
+
+
     private Music freezeLoop;
     private long parryaudioId = -1L;
 
@@ -57,16 +63,48 @@ public class SoundManager {
 
     // BGM
     public void loadBgm(String path) {
+        loadBgm(path, 0.5f);
+    }
+
+    public void loadBgm(String path, float volume) {
+        bgmFading = false;
         if (bgm != null) {
             bgm.stop();
             bgm.dispose();
             bgm = null;
         }
         if (!Gdx.files.internal(path).exists()) return; // don't crash if the file is missing
+        bgmVolume = volume;
         bgm = Gdx.audio.newMusic(Gdx.files.internal(path));
         bgm.setLooping(true);
-        bgm.setVolume(0.5f); // adjust to taste
+        bgm.setVolume(volume);
     }
+
+    public void stopBgm() {
+        bgmFading = false;
+        if (bgm != null) {
+            bgm.stop();
+            bgm.setVolume(bgmVolume);
+        }
+    }
+
+    /** Fades the current BGM to silence, then stops it. */
+    public void fadeOutBgm(float seconds) {
+        if (bgm == null || !bgm.isPlaying() || bgmFading) return;
+        bgmFading = true;
+        bgmFadeTime = 0f;
+        bgmFadeDuration = Math.max(0.01f, seconds);
+    }
+
+    /** Call once per frame so fades progress. */
+    public void update(float delta) {
+        if (!bgmFading || bgm == null) return;
+        bgmFadeTime += delta;
+        float t = Math.min(1f, bgmFadeTime / bgmFadeDuration);
+        bgm.setVolume(bgmVolume * (1f - t));
+        if (t >= 1f) stopBgm();
+    }
+
     public void init() {
         for (int i = 1; i <= 8; i++) {
             loadOptionalSound("player_walk" + i, "audio/player_walk" + i + ".mp3");
@@ -272,11 +310,6 @@ public class SoundManager {
         playSfx("freeze_end");
     }
 
-    public void stopBgm() {
-        if (bgm != null) {
-            bgm.stop();
-        }
-    }
 
     public void dispose() {
         stopEnemyAudio();
