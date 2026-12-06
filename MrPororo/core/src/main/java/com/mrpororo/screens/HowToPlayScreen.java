@@ -423,8 +423,8 @@ public class HowToPlayScreen implements Screen {
         drawSectionTitle("PARRY ENERGY", 234f, 228f);
         font.getData().setScale(1f);
         font.setColor(0.88f, 0.92f, 0.98f, 1f);
-        font.draw(batch, "Press F just before a pink-ringed shot hits. Each parry adds 20 energy.", 234f, 203f);
-        font.draw(batch, "Five parries fill the dial beside HP. Press Q to spend it on a 3-second freeze.", 234f, 182f);
+        font.draw(batch, "Press F just before a pink-ringed shot hits. Each parry adds 25 energy.", 234f, 203f);
+        font.draw(batch, "Four parries fill the dial beside HP. Press Q to spend it on a 3-second freeze.", 234f, 182f);
 
         float cooldownSize = 28f;
         batch.draw(readyParry, iconCenter - cooldownSize / 2f, 117f, cooldownSize, cooldownSize);
