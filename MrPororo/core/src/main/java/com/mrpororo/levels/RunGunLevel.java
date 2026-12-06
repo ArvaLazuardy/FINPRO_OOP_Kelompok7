@@ -120,7 +120,7 @@ public class RunGunLevel extends Level {
         if (px <= CLOUD_ZONE_START || px >= finishX - 200f) return;
 
         int clouds = 0;
-        for (Minion m : minions) if (m instanceof CloudEnemy) clouds++;
+        for (Minion m : minions) if (m instanceof CloudEnemy && !m.isDead()) clouds++;
         if (clouds >= MAX_CLOUDS) return;
 
         boolean fromRight = MathUtils.randomBoolean();

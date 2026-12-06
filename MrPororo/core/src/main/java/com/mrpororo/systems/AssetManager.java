@@ -51,6 +51,12 @@ public class AssetManager {
     public static final String PATROL_DEATH = "patrol_death";
 
     public static final String PATROL_BULLET = "patrol_bullet";
+    private static final float CLOUD_IDLE_FRAME_SECONDS = 0.12f;
+    private static final float CLOUD_SHOOT_FRAME_SECONDS = 0.12f;
+    private static final float CLOUD_DEATH_FRAME_SECONDS = 0.10f;
+    private static final float CLOUD_BULLET_FRAME_SECONDS = 0.10f;
+    public static final String CLOUD_IDLE = "cloud_idle";
+    public static final String CLOUD_DEATH = "cloud_death";
     public static final String CLOUD_BULLET = "cloud_bullet";
     public static final String CLOUD_SHOOT = "cloud_shoot";
 
@@ -431,11 +437,23 @@ public class AssetManager {
         registerRegion(PARRYABLE_BULLET_AURA, rings[0]);
     }
 
+    private void registerCloudAssets() {
+        registerAnimationFromFiles(CLOUD_IDLE, "Awan/Idle/", "Idle", 9, CLOUD_IDLE_FRAME_SECONDS, Animation.PlayMode.LOOP);
+        registerAnimationFromFiles(CLOUD_SHOOT, "Awan/Shoot/", "Shoot", 9, CLOUD_SHOOT_FRAME_SECONDS, Animation.PlayMode.NORMAL);
+        registerAnimationFromFiles(CLOUD_DEATH, "Awan/Deaf/", "Deaf", 9, CLOUD_DEATH_FRAME_SECONDS, Animation.PlayMode.NORMAL);
+        if (registerAnimationFromFiles(CLOUD_BULLET, "Awan/BulletAwan/", "BulletAwan", 8,
+                                      CLOUD_BULLET_FRAME_SECONDS, Animation.PlayMode.LOOP)) {
+            // Union of the visible pixels across the sequence, including the spark trail.
+            for (TextureRegion frame : getAnimation(CLOUD_BULLET).getKeyFrames()) {
+                frame.setRegion(25, 20, 39, 41);
+            }
+        }
+    }
+
     public void init() {
         registerParryableBulletAura();
         registerSnowTiles();
-        registerAnimationFromFiles(CLOUD_SHOOT, "Awan/The storm cloud monster contin/",
-            "Shoot", 9, 0.6f / 9f, Animation.PlayMode.NORMAL);
+        registerCloudAssets();
         registerHudAssets();
         registerRegion(FREEZE_BORDER, new TextureRegion(loadTexture("freezeOverlay.png")));
         registerPatrolAssets();
@@ -447,13 +465,6 @@ public class AssetManager {
             frames[1].setRegion(407, 527, 453, 230);
             frames[2].setRegion(201, 545, 666, 209);
             frames[3].setRegion(8, 336, 1115, 608);
-        }
-        if (registerAnimationFromFiles(CLOUD_BULLET, "Awan/The storm cloud monster is def/", "Deaf",
-                                      9, 0.10f, Animation.PlayMode.LOOP)) {
-            // Shared bounds of all nine frames preserve the movement inside the animation.
-            for (TextureRegion frame : getAnimation(CLOUD_BULLET).getKeyFrames()) {
-                frame.setRegion(9, 11, 50, 46);
-            }
         }
         registerPlayerAssets();
         registerGolemAssets();
