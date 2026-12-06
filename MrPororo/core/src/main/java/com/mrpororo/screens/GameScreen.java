@@ -24,11 +24,15 @@ import com.mrpororo.ui.FreezeOverlayRenderer;
 import com.mrpororo.ui.GameHUD;
 import com.mrpororo.ui.LeaderboardPanel;
 import com.mrpororo.objects.enemies.SnowGolem;
+import com.mrpororo.ui.GameOverOverlay;
 
 public class GameScreen implements Screen {
 
     private static final float VIEW_WIDTH = 960f;
     private static final float VIEW_HEIGHT = 540f;
+
+    // Game over
+    private final GameOverOverlay gameOver;
 
     private final Main game;
 
@@ -74,6 +78,7 @@ public class GameScreen implements Screen {
         shapeRenderer = new ShapeRenderer();
 
         AssetManager.getInstance().init(); // daftarkan region tileset sebelum level dibuat
+        gameOver = new GameOverOverlay();
         SoundManager.getInstance().init();
 
         parrySystem = new ParrySystem();
@@ -111,6 +116,7 @@ public class GameScreen implements Screen {
     }
 
     private void resetLevelState() {
+        gameOver.reset(); // gameover
         freezeOverlay.reset();
         stopAbilityEffects();
         parrySystem.reset();
@@ -162,8 +168,16 @@ public class GameScreen implements Screen {
         player.updateHitFlash(dt);
         level.updateHitFlashes(dt);
 
+
+        //Updated to game over
         if (player.isDestroyed() || level.isCompleted()) {
-            if (player.isDestroyed()) player.updateDeathAnimation(dt);
+            if (player.isDestroyed()) {
+                player.updateDeathAnimation(dt);
+                if (gameOver.update(dt)) {
+                    returnToMainMenu();
+                    return;
+                }
+            }
             renderWorld(delta);
             return;
         }
@@ -297,6 +311,12 @@ public class GameScreen implements Screen {
         renderWorld(delta);
     }
 
+    // RETURN MAIN MENU FOR GAME OVER
+    private void returnToMainMenu() {
+        game.setScreen(new MainMenuScreen(game));
+        dispose(); // setScreen() doesn't dispose the old screen, so free it here
+    }
+
     /** Kamera mengikuti player secara horizontal, dibatasi lebar dunia level. */
     private void updateCamera() {
         float worldWidth = levelManager.getCurrentLevel().getWorldWidth();
@@ -358,6 +378,7 @@ public class GameScreen implements Screen {
         freezeOverlay.render(batch, shapeRenderer, timeManager.isFrozen(), timeManager.getRemainingTime(), delta);
         hud.render(batch, player, parrySystem);
         if (rankedRun) leaderboardPanel.renderTimer(runTimer, timeManager.isFrozen());
+        gameOver.render(batch, shapeRenderer);
     }
 
     private void renderParrySprite() {
