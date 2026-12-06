@@ -2,7 +2,6 @@ package com.mrpororo.systems;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
@@ -313,42 +312,8 @@ public class AssetManager {
     }
 
 
-    // The original PNGs are reused; palette variants are generated in memory.
     public static String golemVisualKey(String key, boolean phaseTwo) {
         return phaseTwo ? key + "_purple" : key;
-    }
-
-    private Texture loadPurpleTexture(String path) {
-        String cacheKey = path + "#purple";
-        Texture cached = textureMap.get(cacheKey);
-        if (cached != null) return cached;
-        if (!Gdx.files.internal(path).exists()) return null;
-        Pixmap source = new Pixmap(Gdx.files.internal(path));
-        Pixmap recolored = new Pixmap(source.getWidth(), source.getHeight(), Pixmap.Format.RGBA8888);
-        recolored.setBlending(Pixmap.Blending.None);
-        try {
-            for (int y = 0; y < source.getHeight(); y++) {
-                for (int x = 0; x < source.getWidth(); x++) {
-                    int rgba = source.getPixel(x, y);
-                    int r = (rgba >>> 24) & 255;
-                    int g = (rgba >>> 16) & 255;
-                    int b = (rgba >>> 8) & 255;
-                    int a = rgba & 255;
-                    // Bring up red from blue instead of multiplying red by a tint.
-                    int nr = Math.max(r, Math.round(b * 0.82f));
-                    int ng = Math.round(g * 0.58f);
-                    int nb = b;
-                    recolored.drawPixel(x, y, (nr << 24) | (ng << 16) | (nb << 8) | a);
-                }
-            }
-            Texture texture = new Texture(recolored);
-            texture.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
-            textureMap.put(cacheKey, texture);
-            return texture;
-        } finally {
-            source.dispose();
-            recolored.dispose();
-        }
     }
 
     private void registerGolemAnimation(String key, String[] paths, float duration,
@@ -356,8 +321,8 @@ public class AssetManager {
         for (boolean purple : new boolean[] {false, true}) {
             TextureRegion[] frames = new TextureRegion[paths.length];
             for (int i = 0; i < paths.length; i++) {
-                String path = "Golem/" + paths[i];
-                Texture texture = purple ? loadPurpleTexture(path) : loadTexture(path);
+                String path = (purple ? "GolemPurple/" : "Golem/") + paths[i];
+                Texture texture = loadTexture(path);
                 if (texture == null) throw new IllegalStateException("Missing Golem asset: " + path);
                 if (crops == null) frames[i] = new TextureRegion(texture);
                 else {

@@ -1,6 +1,7 @@
 
 package com.mrpororo.screens;
 
+import com.badlogic.gdx.Application.ApplicationType;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
@@ -13,6 +14,7 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.utils.TimeUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.mrpororo.Main;
@@ -25,6 +27,9 @@ public class HowToPlayScreen implements Screen {
     private static final float HEIGHT = 540f;
 
     private final Main game;
+    private String[] assetPaths = new String[0];
+    private int nextAsset;
+    private boolean startRequested;
 
     private final OrthographicCamera camera;
     private final FitViewport viewport;
@@ -67,15 +72,14 @@ public class HowToPlayScreen implements Screen {
         @Override
         public boolean keyDown(int keycode) {
             if (keycode == Input.Keys.ESCAPE) return true;
-            SoundManager.getInstance().stopBgm();
-            game.setScreen(new GameScreen(game));
-            dispose();
+            startRequested = true;
             return true;
         }
 
         @Override
         public boolean keyUp(int keycode) {
             if (keycode != Input.Keys.ESCAPE) return false;
+            AssetManager.getInstance().dispose();
             game.setScreen(new MainMenuScreen(game, true));
             dispose();
             return true;
@@ -99,6 +103,9 @@ public class HowToPlayScreen implements Screen {
         font = new BitmapFont();
 
         AssetManager assets = AssetManager.getInstance();
+        if (Gdx.app.getType() == ApplicationType.WebGL) {
+            assetPaths = Gdx.files.internal("assets.txt").readString("UTF-8").split("\\r?\\n");
+        }
         assets.registerHudAssets();
         fullEnergy = assets.getRegion(AssetManager.HUD_ENERGY + 5);
         readyParry = assets.getRegion(AssetManager.HUD_COOLDOWN + 8);
@@ -156,6 +163,29 @@ public class HowToPlayScreen implements Screen {
         drawPanel();
         drawDivider();
         drawContent();
+        warmGameplayTextures();
+        if (startRequested && nextAsset == assetPaths.length) {
+            SoundManager.getInstance().stopBgm();
+            game.setScreen(new GameScreen(game));
+            dispose();
+        }
+    }
+
+    private void warmGameplayTextures() {
+        // Yield between uploads once this frame has spent its loading budget.
+        long deadline = TimeUtils.millis() + 4;
+        while (nextAsset < assetPaths.length) {
+            String path = assetPaths[nextAsset++];
+            if (!path.endsWith(".png")) continue;
+            boolean player = path.startsWith("player/");
+            boolean minion = path.startsWith("minion/") && !path.endsWith("-hit.png");
+            boolean golem = path.startsWith("GolemPurple/")
+                || (path.startsWith("Golem/") && !path.startsWith("Golem/HitFlash/"));
+            if (player || minion || golem) {
+                AssetManager.getInstance().loadTexture(path);
+                if (TimeUtils.millis() >= deadline) return;
+            }
+        }
     }
 
     // Update snow movement
@@ -445,7 +475,7 @@ public class HowToPlayScreen implements Screen {
         font.draw(batch, "The small dial below energy refills after every attempt, even a miss.", 234f, 124f);
         font.draw(batch, "When it fills (1 second), you can press F again.", 234f, 103f);
 
-        drawCentered("Press any key to start   |   Esc - Back", WIDTH / 2f, 70f);
+        drawCentered(startRequested ? "Loading gameplay...   |   Esc - Back" : "Press any key to start   |   Esc - Back", WIDTH / 2f, 70f);
         batch.end();
     }
 
