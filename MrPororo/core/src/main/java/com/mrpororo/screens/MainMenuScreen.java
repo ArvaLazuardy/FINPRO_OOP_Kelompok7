@@ -17,6 +17,7 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.mrpororo.Main;
+import com.mrpororo.systems.SoundManager;
 
 public class MainMenuScreen implements Screen {
 
@@ -198,11 +199,13 @@ public class MainMenuScreen implements Screen {
         );
     }
 
+
     @Override
     public void show() {
         Gdx.input.setInputProcessor(inputAdapter);
+        SoundManager.getInstance().loadBgm("audio/bgm/mainmenu.mp3");
+        SoundManager.getInstance().playBgm();
     }
-
     @Override
     public void render(float delta) {
 
