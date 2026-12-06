@@ -2,6 +2,7 @@
 package com.mrpororo.screens;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
@@ -65,8 +66,18 @@ public class HowToPlayScreen implements Screen {
 
         @Override
         public boolean keyDown(int keycode) {
+            if (keycode == Input.Keys.ESCAPE) return true;
             SoundManager.getInstance().stopBgm();
             game.setScreen(new GameScreen(game));
+            dispose();
+            return true;
+        }
+
+        @Override
+        public boolean keyUp(int keycode) {
+            if (keycode != Input.Keys.ESCAPE) return false;
+            game.setScreen(new MainMenuScreen(game, true));
+            dispose();
             return true;
         }
     };
@@ -423,7 +434,7 @@ public class HowToPlayScreen implements Screen {
         drawSectionTitle("PARRY ENERGY", 234f, 228f);
         font.getData().setScale(1f);
         font.setColor(0.88f, 0.92f, 0.98f, 1f);
-        font.draw(batch, "Press F just before a pink-ringed shot hits. Each parry adds 20 energy.", 234f, 203f);
+        font.draw(batch, "Press F just before a pink-ringed shot hits. Each parry adds 20% energy.", 234f, 203f);
         font.draw(batch, "Five parries fill the dial beside HP. Press Q to spend it on a 3-second freeze.", 234f, 182f);
 
         float cooldownSize = 28f;
@@ -434,7 +445,7 @@ public class HowToPlayScreen implements Screen {
         font.draw(batch, "The small dial below energy refills after every attempt, even a miss.", 234f, 124f);
         font.draw(batch, "When it fills (1 second), you can press F again.", 234f, 103f);
 
-        drawCentered("Press any key to start", WIDTH / 2f, 70f);
+        drawCentered("Press any key to start   |   Esc - Back", WIDTH / 2f, 70f);
         batch.end();
     }
 

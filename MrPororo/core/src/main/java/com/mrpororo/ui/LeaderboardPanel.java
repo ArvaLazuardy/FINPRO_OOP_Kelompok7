@@ -28,6 +28,7 @@ public class LeaderboardPanel {
     private List<LeaderboardClient.Entry> entries = Collections.emptyList();
     private RunTimer result;
     private boolean open, loading, submitting, submitted, prompting;
+    private boolean fromMenu;
     private int generation;
     private String status = "";
     private String submitStatus = "";
@@ -51,11 +52,22 @@ public class LeaderboardPanel {
     };
 
     public void open(RunTimer completedRun) {
+        open(completedRun, false);
+    }
+
+    public void openFromMenu() {
+        open(null, true);
+    }
+
+    private void open(RunTimer completedRun, boolean fromMenu) {
         close();
         open = true;
-        previousInput = Gdx.input.getInputProcessor();
-        Gdx.input.setInputProcessor(nameInput);
-        result = completedRun; // null means read-only practice leaderboard
+        this.fromMenu = fromMenu;
+        if (!fromMenu) {
+            previousInput = Gdx.input.getInputProcessor();
+            Gdx.input.setInputProcessor(nameInput);
+        }
+        result = completedRun;
         refresh();
     }
 
@@ -88,7 +100,7 @@ public class LeaderboardPanel {
         }, error -> {
             if (token != generation) return;
             loading = false;
-            status = error + " - press L to retry";
+            status = (fromMenu ? "Could not load leaderboard" : error) + " - press L to retry";
         });
     }
 
@@ -145,7 +157,7 @@ public class LeaderboardPanel {
             font.draw(batch, prompting ? "Name: " + nameText + "_  (ENTER to save)" :
                 submitted ? "Record submitted" : submitting ? "Submitting..." : "ENTER - Submit your result", 35, 433);
         } else {
-            font.draw(batch, "Practice / read-only view - no record to submit", 35, 460);
+            font.draw(batch, fromMenu ? "Fastest clear times" : "Practice / read-only view - no record to submit", 35, 460);
         }
         font.draw(batch, "#     Player", 35, 395);
         font.draw(batch, "Clear time", 410, 395);
@@ -165,7 +177,7 @@ public class LeaderboardPanel {
         font.draw(batch, status, 35, 105);
         font.draw(batch, submitStatus, 35, 80);
         font.draw(batch, prompting ? "Type name (ASCII, max 24) | Backspace - Delete | Esc - Cancel" :
-            "L - Refresh     R - Start a new ranked run", 35, 30);
+            fromMenu ? "L - Refresh     Esc - Back" : "L - Refresh     R - Start a new ranked run", 35, 30);
         batch.end();
     }
 

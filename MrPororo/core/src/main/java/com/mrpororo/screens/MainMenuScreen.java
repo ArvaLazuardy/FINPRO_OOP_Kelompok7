@@ -2,6 +2,7 @@
 package com.mrpororo.screens;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.Color;
@@ -14,10 +15,14 @@ import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.utils.IntSet;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.mrpororo.Main;
 import com.mrpororo.systems.SoundManager;
+import com.mrpororo.ui.LeaderboardPanel;
 
 public class MainMenuScreen implements Screen {
 
@@ -55,15 +60,70 @@ public class MainMenuScreen implements Screen {
     private float promptTimer = 0f;
     private boolean showPrompt = true;
 
-    private boolean transitionRequested = false;
+    private enum MenuState { TITLE, OPTIONS, LEADERBOARD }
+
+    private static final String[] OPTIONS = {"PLAY GAME", "LEADERBOARD"};
+    private final Rectangle[] optionBounds = {
+        new Rectangle((WIDTH - 284f) / 2f, 65f, 284f, 40f),
+        new Rectangle((WIDTH - 284f) / 2f, 15f, 284f, 40f)
+    };
+    private final Rectangle backBounds = new Rectangle(794f, 18f, 132f, 40f);
+    private final Vector2 pointerPosition = new Vector2();
+    private final GlyphLayout labelLayout = new GlyphLayout();
+    private final IntSet heldKeys = new IntSet();
+    private MenuState state;
+    private LeaderboardPanel leaderboard;
+    private int selectedOption;
+    private int confirmKey = -1;
+    private boolean backHovered;
 
     // Input handler
     private final InputAdapter inputAdapter = new InputAdapter() {
 
         @Override
         public boolean keyDown(int keycode) {
-            if (!transitionRequested) {
-                transitionRequested = true;
+            if (!heldKeys.add(keycode)) return true;
+            if (state == MenuState.TITLE) {
+                showOptions();
+            } else if (state == MenuState.LEADERBOARD) {
+                if (keycode == Input.Keys.ESCAPE) closeLeaderboard();
+            } else {
+                switch (keycode) {
+                    case Input.Keys.W, Input.Keys.UP ->
+                        selectedOption = (selectedOption + OPTIONS.length - 1) % OPTIONS.length;
+                    case Input.Keys.S, Input.Keys.DOWN ->
+                        selectedOption = (selectedOption + 1) % OPTIONS.length;
+                    case Input.Keys.ENTER, Input.Keys.SPACE -> confirmKey = keycode;
+                    case Input.Keys.ESCAPE -> {
+                        state = MenuState.TITLE;
+                        confirmKey = -1;
+                        showPrompt = true;
+                        promptTimer = 0f;
+                    }
+                }
+            }
+            return true;
+        }
+
+        @Override
+        public boolean keyUp(int keycode) {
+            heldKeys.remove(keycode);
+            // Finish the confirm gesture before giving the tutorial its input.
+            if (state == MenuState.OPTIONS && keycode == confirmKey) {
+                confirmKey = -1;
+                activateOption();
+            }
+            return true;
+        }
+
+        @Override
+        public boolean mouseMoved(int screenX, int screenY) {
+            viewport.unproject(pointerPosition.set(screenX, screenY));
+            if (state == MenuState.LEADERBOARD) {
+                backHovered = backBounds.contains(pointerPosition);
+            } else if (state == MenuState.OPTIONS) {
+                int option = optionAtPointer();
+                if (option >= 0) selectedOption = option;
             }
             return true;
         }
@@ -72,8 +132,18 @@ public class MainMenuScreen implements Screen {
         public boolean touchDown(
             int screenX, int screenY, int pointer, int button
         ) {
-            if (!transitionRequested) {
-                transitionRequested = true;
+            if (pointer != 0 || button != Input.Buttons.LEFT) return false;
+            viewport.unproject(pointerPosition.set(screenX, screenY));
+            if (state == MenuState.TITLE) {
+                showOptions();
+            } else if (state == MenuState.LEADERBOARD) {
+                if (backBounds.contains(pointerPosition)) closeLeaderboard();
+            } else {
+                int option = optionAtPointer();
+                if (option >= 0) {
+                    selectedOption = option;
+                    activateOption();
+                }
             }
             return true;
         }
@@ -94,8 +164,12 @@ public class MainMenuScreen implements Screen {
     private final SnowParticle[] snow = new SnowParticle[65];
 
     public MainMenuScreen(Main game) {
+        this(game, false);
+    }
 
+    MainMenuScreen(Main game, boolean returningFromTutorial) {
         this.game = game;
+        state = returningFromTutorial ? MenuState.OPTIONS : MenuState.TITLE;
 
         camera = new OrthographicCamera();
         viewport = new FitViewport(WIDTH, HEIGHT, camera);
@@ -203,9 +277,45 @@ public class MainMenuScreen implements Screen {
     @Override
     public void show() {
         Gdx.input.setInputProcessor(inputAdapter);
-        SoundManager.getInstance().loadBgm("audio/bgm/mainmenu.mp3");
+        if (state == MenuState.TITLE) {
+            SoundManager.getInstance().loadBgm("audio/bgm/mainmenu.mp3");
+        }
         SoundManager.getInstance().playBgm();
     }
+
+    private void showOptions() {
+        selectedOption = 0;
+        state = MenuState.OPTIONS;
+    }
+
+    private int optionAtPointer() {
+        for (int i = 0; i < optionBounds.length; i++) {
+            if (optionBounds[i].contains(pointerPosition)) return i;
+        }
+        return -1;
+    }
+
+    private void activateOption() {
+        confirmKey = -1;
+        if (selectedOption == 0) {
+            game.setScreen(new HowToPlayScreen(game));
+            dispose();
+        } else {
+            if (leaderboard == null) {
+                leaderboard = new LeaderboardPanel();
+                leaderboard.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+            }
+            state = MenuState.LEADERBOARD;
+            backHovered = false;
+            leaderboard.openFromMenu();
+        }
+    }
+
+    private void closeLeaderboard() {
+        leaderboard.close();
+        state = MenuState.OPTIONS;
+    }
+
     @Override
     public void render(float delta) {
 
@@ -217,9 +327,10 @@ public class MainMenuScreen implements Screen {
         titleAnimationTime += dt;
         spinningAnimationTime += dt;
 
-        // Transition to GameScreen
-        if (transitionRequested) {
-            game.setScreen(new HowToPlayScreen(game));
+        if (state == MenuState.LEADERBOARD) {
+            leaderboard.render();
+            viewport.apply();
+            drawButton(backBounds, "BACK", backHovered);
             return;
         }
 
@@ -238,6 +349,11 @@ public class MainMenuScreen implements Screen {
 
         drawBackground();
         drawMainMenuText();
+        if (state == MenuState.OPTIONS) {
+            for (int i = 0; i < OPTIONS.length; i++) {
+                drawButton(optionBounds[i], OPTIONS[i], i == selectedOption);
+            }
+        }
     }
 
     // Update snow movement
@@ -339,7 +455,7 @@ public class MainMenuScreen implements Screen {
         float spinningX =
             (WIDTH - spinningWidth) / 2f;
 
-        float spinningY = 75f;
+        float spinningY = state == MenuState.OPTIONS ? 110f : 75f;
 
         batch.draw(
             currentSpinningFrame,
@@ -350,7 +466,7 @@ public class MainMenuScreen implements Screen {
         );
 
         // Press Any Key
-        if (showPrompt) {
+        if (state == MenuState.TITLE && showPrompt) {
 
             font.getData().setScale(1.5f);
             font.setColor(0.85f, 0.95f, 1f, 1f);
@@ -365,17 +481,39 @@ public class MainMenuScreen implements Screen {
         batch.end();
     }
 
+    private void drawButton(Rectangle bounds, String label, boolean highlighted) {
+        shapes.setProjectionMatrix(camera.combined);
+        shapes.begin(ShapeRenderer.ShapeType.Filled);
+        if (highlighted) shapes.setColor(0.68f, 0.91f, 1f, 1f);
+        else shapes.setColor(0.32f, 0.50f, 0.65f, 1f);
+        shapes.rect(bounds.x, bounds.y, bounds.width, bounds.height);
+        float border = highlighted ? 3f : 1f;
+        if (highlighted) shapes.setColor(0.12f, 0.32f, 0.47f, 1f);
+        else shapes.setColor(0.05f, 0.13f, 0.22f, 1f);
+        shapes.rect(bounds.x + border, bounds.y + border,
+            bounds.width - 2f * border, bounds.height - 2f * border);
+        shapes.end();
+
+        batch.setProjectionMatrix(camera.combined);
+        batch.begin();
+        font.setColor(Color.WHITE);
+        font.getData().setScale(1.5f);
+        drawCentered(label, bounds.x + bounds.width / 2f,
+            bounds.y + (bounds.height + font.getCapHeight()) / 2f);
+        batch.end();
+    }
+
     // Draw centered text
     private void drawCentered(
         String text, float centerX, float y
     ) {
 
-        GlyphLayout layout = new GlyphLayout(font, text);
+        labelLayout.setText(font, text);
 
         font.draw(
             batch,
-            layout,
-            centerX - layout.width / 2f,
+            labelLayout,
+            centerX - labelLayout.width / 2f,
             y
         );
     }
@@ -383,10 +521,14 @@ public class MainMenuScreen implements Screen {
     @Override
     public void resize(int width, int height) {
         viewport.update(width, height, true);
+        if (leaderboard != null) leaderboard.resize(width, height);
     }
 
     @Override
-    public void pause() {}
+    public void pause() {
+        heldKeys.clear();
+        confirmKey = -1;
+    }
 
     @Override
     public void resume() {}
@@ -401,6 +543,7 @@ public class MainMenuScreen implements Screen {
 
     @Override
     public void dispose() {
+        if (leaderboard != null) leaderboard.dispose();
 
         if (backgroundTexture != null) {
             backgroundTexture.dispose();
