@@ -10,10 +10,12 @@ import com.mrpororo.systems.AssetManager;
 import com.mrpororo.systems.ParrySystem;
 
 public class GameHUD {
+    private static final float HUD_SCALE = 1.5f;
     private static final float MARGIN = 12f;
-    private static final float DIAL_HEIGHT = 24f;
-    private static final float COOLDOWN_SIZE = 16f;
-    private static final float ENERGY_X = MARGIN + 48f + 6f;
+    private static final float DIAL_HEIGHT = 24f * HUD_SCALE;
+    private static final float COOLDOWN_SIZE = 16f * HUD_SCALE;
+    private static final float HP_WIDTH = 48f * HUD_SCALE;
+    private static final float ENERGY_X = MARGIN + HP_WIDTH + 6f * HUD_SCALE;
 
     private final TextureRegion[] health = frames(AssetManager.HUD_HP, 9);
     private final TextureRegion[] energy = frames(AssetManager.HUD_ENERGY, 6);
@@ -47,11 +49,10 @@ public class GameHUD {
         // The world FitViewport already sets the letterboxed screen bounds.
         batch.setProjectionMatrix(projection);
         batch.begin();
-        batch.draw(health[hp], MARGIN, y, 48f, DIAL_HEIGHT);
+        batch.draw(health[hp], MARGIN, y, HP_WIDTH, DIAL_HEIGHT);
         batch.draw(dial, ENERGY_X, y, dialWidth, DIAL_HEIGHT);
         batch.draw(cooldown[recovery], ENERGY_X + (dialWidth - COOLDOWN_SIZE) / 2f,
-            y - 3f - COOLDOWN_SIZE, COOLDOWN_SIZE, COOLDOWN_SIZE);
-        font.draw(batch, "Score: 0", 20f, 460f);
+            y - 3f * HUD_SCALE - COOLDOWN_SIZE, COOLDOWN_SIZE, COOLDOWN_SIZE);
         font.draw(batch, "A/D move | SPACE jump | J shoot | F parry | Q freeze | 1/2/3 Levels | R respawn", 20f, 26f);
         batch.end();
     }

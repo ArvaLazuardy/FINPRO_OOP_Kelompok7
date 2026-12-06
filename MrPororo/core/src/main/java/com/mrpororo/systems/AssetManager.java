@@ -42,6 +42,7 @@ public class AssetManager {
     public static final String PLAYER_DYING = "player_dying";
     public static final String PLAYER_BULLET = "player_bullet";
 
+    public static final String FREEZE_BORDER = "freeze_border";
     public static final String HUD_HP = "hud_hp_";
     public static final String HUD_ENERGY = "hud_energy_";
     public static final String HUD_COOLDOWN = "hud_cooldown_";
@@ -436,6 +437,7 @@ public class AssetManager {
         registerAnimationFromFiles(CLOUD_SHOOT, "Awan/The storm cloud monster contin/",
             "Shoot", 9, 0.6f / 9f, Animation.PlayMode.NORMAL);
         registerHudAssets();
+        registerRegion(FREEZE_BORDER, new TextureRegion(loadTexture("freezeOverlay.png")));
         registerPatrolAssets();
         if (registerAnimationFromFiles(PATROL_BULLET, "minion/", "bullet-minion",
                                       4, 0.10f, Animation.PlayMode.LOOP)) {

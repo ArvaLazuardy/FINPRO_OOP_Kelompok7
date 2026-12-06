@@ -83,7 +83,7 @@ public class GameScreen implements Screen {
 
         levelManager = new LevelManager();
         hud = new GameHUD(VIEW_WIDTH, VIEW_HEIGHT);
-        freezeOverlay = new FreezeOverlayRenderer();
+        freezeOverlay = new FreezeOverlayRenderer(VIEW_WIDTH, VIEW_HEIGHT);
     }
 
     @Override
@@ -111,6 +111,7 @@ public class GameScreen implements Screen {
     }
 
     private void resetLevelState() {
+        freezeOverlay.reset();
         stopAbilityEffects();
         parrySystem.reset();
         bulletManager.clear();
@@ -142,7 +143,7 @@ public class GameScreen implements Screen {
         if (leaderboardPanel.isOpen()) {
             if (leaderboardPanel.canLeave() && Gdx.input.isKeyJustPressed(Input.Keys.R)) {
                 startRankedRun();
-                renderWorld();
+                renderWorld(delta);
                 return;
             } else {
                 leaderboardPanel.render();
@@ -163,7 +164,7 @@ public class GameScreen implements Screen {
 
         if (player.isDestroyed() || level.isCompleted()) {
             if (player.isDestroyed()) player.updateDeathAnimation(dt);
-            renderWorld();
+            renderWorld(delta);
             return;
         }
 
@@ -175,7 +176,7 @@ public class GameScreen implements Screen {
                 leaderboardPanel.open(rankedRun ? runTimer : null);
                 leaderboardPanel.render();
             } else {
-                renderWorld();
+                renderWorld(delta);
             }
             return;
         }
@@ -262,7 +263,7 @@ public class GameScreen implements Screen {
             runTimer.stop();
             stopAbilityEffects();
             parrySuccessPlaying = false;
-            renderWorld();
+            renderWorld(delta);
             return;
         }
 
@@ -293,7 +294,7 @@ public class GameScreen implements Screen {
         updateCamera();
 
         // Render
-        renderWorld();
+        renderWorld(delta);
     }
 
     /** Kamera mengikuti player secara horizontal, dibatasi lebar dunia level. */
@@ -307,7 +308,7 @@ public class GameScreen implements Screen {
         camera.update();
     }
 
-    private void renderWorld() {
+    private void renderWorld(float delta) {
         Level level = levelManager.getCurrentLevel();
         Color bg = level.getBackgroundColor();
         Gdx.gl.glClearColor(bg.r, bg.g, bg.b, 1f);
@@ -354,8 +355,8 @@ public class GameScreen implements Screen {
         batch.end();
         renderParrySprite();
 
+        freezeOverlay.render(batch, shapeRenderer, timeManager.isFrozen(), timeManager.getRemainingTime(), delta);
         hud.render(batch, player, parrySystem);
-        freezeOverlay.render(shapeRenderer, timeManager.isFrozen(), timeManager.getRemainingTime());
         if (rankedRun) leaderboardPanel.renderTimer(runTimer, timeManager.isFrozen());
     }
 
@@ -408,7 +409,10 @@ public class GameScreen implements Screen {
 
     @Override public void pause()  { paused = true; levelManager.getCurrentLevel().pause(); }
     @Override public void resume() { paused = false; levelManager.getCurrentLevel().resume(); }
-    @Override public void hide()   { SoundManager.getInstance().stopEnemyAudio(); }
+    @Override public void hide() {
+        freezeOverlay.reset();
+        SoundManager.getInstance().stopEnemyAudio();
+    }
 
     @Override
     public void dispose() {
@@ -416,7 +420,7 @@ public class GameScreen implements Screen {
         levelManager.dispose();
         leaderboardPanel.dispose();
         hud.dispose();
-        freezeOverlay.dispose();
+        freezeOverlay.reset();
         batch.dispose();
         shapeRenderer.dispose();
         AssetManager.getInstance().dispose();
