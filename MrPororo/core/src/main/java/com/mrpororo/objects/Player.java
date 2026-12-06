@@ -278,6 +278,12 @@ public class Player extends GameObject {
         );
     }
 
+    public void enterLevel(float spawnX, float spawnY, float worldWidth) {
+        setWorldWidth(worldWidth);
+        x = spawnX;
+        land(spawnY);
+    }
+
     private void land(float surfaceY) {
         y = surfaceY;
         velocityY = 0f;

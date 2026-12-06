@@ -113,6 +113,11 @@ public class GameScreen implements Screen {
     private void loadLevel(LevelManager.LevelType type) {
         levelManager.load(type);
         resetLevelState();
+        parrySystem.reset();
+        parryAnimationTime = 0f;
+        parrySuccessTime = 0f;
+        parrySuccessPlaying = false;
+        respawnPlayer();
     }
 
     private void resetLevelState() {
@@ -129,13 +134,8 @@ public class GameScreen implements Screen {
         gameOver.reset(); // gameover
         freezeOverlay.reset();
         stopAbilityEffects();
-        parrySystem.reset();
         bulletManager.clear();
         collisionReferee.reset();
-        parryAnimationTime = 0f;
-        parrySuccessTime = 0f;
-        parrySuccessPlaying = false;
-        respawnPlayer();
     }
 
     private void stopAbilityEffects() {
@@ -313,8 +313,11 @@ public class GameScreen implements Screen {
         if (level.isCompleted()) {
             LevelManager.LevelType before = levelManager.getCurrentType();
             levelManager.nextLevel();
-            if (levelManager.getCurrentType() != before) resetLevelState();
             level = levelManager.getCurrentLevel();
+            if (levelManager.getCurrentType() != before) {
+                resetLevelState();
+                player.enterLevel(level.getSpawnX(), level.getSpawnY(), level.getWorldWidth());
+            }
         }
 
         updateCamera();
@@ -387,7 +390,7 @@ public class GameScreen implements Screen {
         batch.end();
         renderParrySprite();
 
-        freezeOverlay.render(batch, shapeRenderer, timeManager.isFrozen(), timeManager.getRemainingTime(), delta);
+        freezeOverlay.render(batch, shapeRenderer, timeManager.isFrozen(), delta);
         hud.render(batch, player, parrySystem);
         if (rankedRun) leaderboardPanel.renderTimer(runTimer, timeManager.isFrozen());
         gameOver.render(batch, shapeRenderer);
