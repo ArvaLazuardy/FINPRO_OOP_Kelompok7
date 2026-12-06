@@ -307,7 +307,7 @@ public class AssetManager {
         registerAnimationFromFiles(PLAYER_HIT, "player/hit/", "hit-player", 2, 0.08f, Animation.PlayMode.NORMAL);
         registerAnimationFromFiles(PLAYER_SHOOT, "player/shoot/", "shoot", 2, 0.08f, Animation.PlayMode.NORMAL);
         // belom ada buat mati
-        registerAnimationFromFiles(PLAYER_DYING, "player/dying/", "dying", 7, 0.12f, Animation.PlayMode.NORMAL);
+        registerAnimationFromFiles(PLAYER_DYING, "player/dying/", "dying", 9, 0.12f, Animation.PlayMode.NORMAL);
         Texture bullet = loadTexture("player/bullet.png");
         if (bullet != null) registerRegion(PLAYER_BULLET, new TextureRegion(bullet));
     }
