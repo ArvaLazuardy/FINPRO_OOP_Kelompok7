@@ -46,7 +46,7 @@ public class MainMenuScreen implements Screen {
     private Animation<TextureRegion> spinningAnimation;
     private float spinningAnimationTime = 0f;
 
-    private static final int SPINNING_FRAME_COUNT = 24;
+    private static final int SPINNING_FRAME_COUNT = 28;
     private static final float SPINNING_FRAME_DURATION = 0.17f;
 
     private static final float SPINNING_WIDTH = 220f;
@@ -216,7 +216,7 @@ public class MainMenuScreen implements Screen {
 
         // Transition to GameScreen
         if (transitionRequested) {
-            game.setScreen(new GameScreen(game));
+            game.setScreen(new HowToPlayScreen(game));
             return;
         }
 
@@ -311,7 +311,7 @@ public class MainMenuScreen implements Screen {
                 / currentTitleFrame.getRegionWidth();
 
         float titleX = (WIDTH - titleWidth) / 2f;
-        float titleY = 255f;
+        float titleY = 330f;
 
         batch.draw(
             currentTitleFrame,
