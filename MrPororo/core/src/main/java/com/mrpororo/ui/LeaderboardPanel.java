@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.mrpororo.systems.LeaderboardClient;
 import com.mrpororo.systems.RunTimer;
@@ -17,6 +18,10 @@ import java.util.List;
 
 /** Temp keyboard-driven UI */
 public class LeaderboardPanel {
+    private static final float TIMER_SCALE = 1.75f;
+    // Leave the top 42 viewport units clear for the boss health bar.
+    private static final float TIMER_TOP_MARGIN = 48f;
+    private static final Color FROZEN_TEXT = new Color(0.76f, 0.94f, 1f, 1f);
     private final FitViewport viewport = new FitViewport(960, 540);
     private final SpriteBatch batch = new SpriteBatch();
     private final BitmapFont font = new BitmapFont();
@@ -169,9 +174,16 @@ public class LeaderboardPanel {
         viewport.apply();
         batch.setProjectionMatrix(viewport.getCamera().combined);
         batch.begin();
-        font.setColor(frozen ? Color.CYAN : Color.WHITE);
-        font.draw(batch, "Clear time: " + RunTimer.formatTime(timer.getCompletionTimeMs())
-            + (frozen ? "  [FROZEN]" : ""), 20, 320);
+        String text = "Clear time: " + RunTimer.formatTime(timer.getCompletionTimeMs())
+            + (frozen ? "  [FROZEN]" : "");
+        float width = viewport.getWorldWidth();
+        float y = viewport.getWorldHeight() - TIMER_TOP_MARGIN;
+        font.getData().setScale(TIMER_SCALE);
+        font.setColor(0.03f, 0.06f, 0.10f, 0.9f);
+        font.draw(batch, text, 2f, y - 2f, width, Align.center, false);
+        font.setColor(frozen ? FROZEN_TEXT : Color.WHITE);
+        font.draw(batch, text, 0f, y, width, Align.center, false);
+        font.getData().setScale(1f);
         font.setColor(Color.WHITE);
         batch.end();
     }

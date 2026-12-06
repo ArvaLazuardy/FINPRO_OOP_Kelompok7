@@ -88,7 +88,7 @@ public class GameOverOverlay {
         batch.setProjectionMatrix(projection);
         batch.begin();
         drawCentered(batch, "GAME OVER", TITLE_Y, TITLE_SCALE, 0.85f, 0.1f, 0.1f, content);
-        drawCentered(batch, "Press ENTER to return to the main menu", 85f, 1.2f, 0.85f, 0.9f, 1f, content);
+        drawCentered(batch, "Press R to restart", 85f, 1.2f, 0.85f, 0.9f, 1f, content);
         font.getData().setScale(1f);
         font.setColor(1f, 1f, 1f, 1f);
         batch.setPackedColor(previousColor);
