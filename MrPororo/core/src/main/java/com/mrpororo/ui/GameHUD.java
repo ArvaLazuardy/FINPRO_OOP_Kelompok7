@@ -53,7 +53,7 @@ public class GameHUD {
         batch.draw(dial, ENERGY_X, y, dialWidth, DIAL_HEIGHT);
         batch.draw(cooldown[recovery], ENERGY_X + (dialWidth - COOLDOWN_SIZE) / 2f,
             y - 3f * HUD_SCALE - COOLDOWN_SIZE, COOLDOWN_SIZE, COOLDOWN_SIZE);
-        font.draw(batch, "A/D move | SPACE jump | J shoot | F parry | Q freeze | 1/2/3 Levels | R respawn", 20f, 26f);
+        font.draw(batch, "A/D move | SPACE jump | J shoot | F parry | Q freeze | R restart", 20f, 26f);
         batch.end();
     }
 

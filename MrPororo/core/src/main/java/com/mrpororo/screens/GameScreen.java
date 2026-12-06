@@ -89,7 +89,7 @@ public class GameScreen implements Screen {
     @Override
     public void show() {
         // Keep practice as the development default; use startRankedRun() here for release.
-        loadPracticeLevel(LevelManager.LevelType.TEST);
+        startRankedRun();
     }
 
     private void startRankedRun() {
@@ -386,9 +386,9 @@ public class GameScreen implements Screen {
 
     private void handleDebugKeys() {
         if (Gdx.input.isKeyJustPressed(Input.Keys.N)) { startRankedRun(); return; }
-        if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_1)) { loadPracticeLevel(LevelManager.LevelType.TEST); return; }
-        if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_2)) { loadPracticeLevel(LevelManager.LevelType.RUN_GUN); return; }
-        if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_3)) { loadPracticeLevel(LevelManager.LevelType.BOSS); return; }
+//        if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_1)) { loadPracticeLevel(LevelManager.LevelType.TEST); return; }
+//        if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_2)) { loadPracticeLevel(LevelManager.LevelType.RUN_GUN); return; }
+//        if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_3)) { loadPracticeLevel(LevelManager.LevelType.BOSS); return; }
         if (Gdx.input.isKeyJustPressed(Input.Keys.R)) {
             if (rankedRun) startRankedRun();
             else loadPracticeLevel(levelManager.getCurrentType());

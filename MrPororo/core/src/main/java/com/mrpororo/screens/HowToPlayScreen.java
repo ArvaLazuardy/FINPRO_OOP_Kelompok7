@@ -13,7 +13,9 @@ import com.badlogic.gdx.graphics.g2d.GlyphLayout;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.mrpororo.Main;
+import com.mrpororo.systems.AssetManager;
 
 public class HowToPlayScreen implements Screen {
 
@@ -30,6 +32,8 @@ public class HowToPlayScreen implements Screen {
     private final BitmapFont font;
 
     private Texture backgroundTexture;
+    private final TextureRegion fullEnergy;
+    private final TextureRegion readyParry;
 
     // Panel dimensions
     private static final float PANEL_X = 125f;
@@ -82,6 +86,11 @@ public class HowToPlayScreen implements Screen {
         batch = new SpriteBatch();
         shapes = new ShapeRenderer();
         font = new BitmapFont();
+
+        AssetManager assets = AssetManager.getInstance();
+        assets.registerHudAssets();
+        fullEnergy = assets.getRegion(AssetManager.HUD_ENERGY + 5);
+        readyParry = assets.getRegion(AssetManager.HUD_COOLDOWN + 8);
 
         // Reuse Main Menu background
         backgroundTexture = new Texture(
@@ -407,60 +416,25 @@ public class HowToPlayScreen implements Screen {
             280f
         );
 
-        // Special mechanics
-        font.getData().setScale(1.25f);
+        float iconCenter = 192f;
+        float energyHeight = 42f;
+        float energyWidth = energyHeight * fullEnergy.getRegionWidth() / fullEnergy.getRegionHeight();
+        batch.draw(fullEnergy, iconCenter - energyWidth / 2f, 186f, energyWidth, energyHeight);
+        drawSectionTitle("PARRY ENERGY", 234f, 228f);
+        font.getData().setScale(1f);
+        font.setColor(0.88f, 0.92f, 0.98f, 1f);
+        font.draw(batch, "Press F just before a pink-ringed shot hits. Each parry adds 25 energy.", 234f, 203f);
+        font.draw(batch, "Four parries fill the dial beside HP. Press Q to spend it on a 3-second freeze.", 234f, 182f);
 
-        font.setColor(
-            0.70f,
-            0.88f,
-            1f,
-            1f
-        );
+        float cooldownSize = 28f;
+        batch.draw(readyParry, iconCenter - cooldownSize / 2f, 117f, cooldownSize, cooldownSize);
+        drawSectionTitle("PARRY COOLDOWN", 234f, 149f);
+        font.getData().setScale(1f);
+        font.setColor(0.88f, 0.92f, 0.98f, 1f);
+        font.draw(batch, "The small dial below energy refills after every attempt, even a miss.", 234f, 124f);
+        font.draw(batch, "When it fills (1 second), you can press F again.", 234f, 103f);
 
-        font.draw(
-            batch,
-            "SPECIAL MECHANICS",
-            180f,
-            225f
-        );
-
-        font.getData().setScale(0.95f);
-
-        font.setColor(
-            0.88f,
-            0.92f,
-            0.98f,
-            1f
-        );
-
-        font.draw(
-            batch,
-            "- Parry enemy attacks with precise timing.",
-            190f,
-            195f
-        );
-
-        font.draw(
-            batch,
-            "- A successful parry grants 20 energy.",
-            190f,
-            170f
-        );
-
-        font.draw(
-            batch,
-            "- Fill the energy meter to 100 to unlock Time Freeze.",
-            190f,
-            145f
-        );
-
-        font.draw(
-            batch,
-            "- Press Q when the meter is full to freeze time.",
-            190f,
-            120f
-        );
-
+        drawCentered("Press any key to start", WIDTH / 2f, 70f);
         batch.end();
     }
 

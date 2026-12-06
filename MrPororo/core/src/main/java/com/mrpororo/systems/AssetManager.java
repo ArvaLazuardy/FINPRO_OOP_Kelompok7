@@ -268,7 +268,7 @@ public class AssetManager {
         return true;
     }
 
-    private void registerHudAssets() {
+    public void registerHudAssets() {
         for (int hp = 0; hp <= 8; hp++) {
             registerPixelRegion(HUD_HP + hp, "hpbar_spritesheet.png", 0, hp * 24, 48, 24);
         }
