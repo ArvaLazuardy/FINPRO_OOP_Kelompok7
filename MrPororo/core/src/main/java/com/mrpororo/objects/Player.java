@@ -39,6 +39,9 @@ public class Player extends GameObject {
     private float jumpAnimationTime;
     private float movementAnimationTime;
     private float dyingTime;
+    // A fresh player starts with both one-shot poses already expired.
+    private float parryAnimationTime = Float.POSITIVE_INFINITY;
+    private float hitAnimationTime = Float.POSITIVE_INFINITY;
     private boolean facingRight = true;
     private boolean moving;
 
@@ -175,12 +178,29 @@ public class Player extends GameObject {
         }
     }
 
+    public void startParryAnimation() {
+        parryAnimationTime = 0f;
+    }
+
+    public void updateBodyAnimations(float delta) {
+        parryAnimationTime += delta;
+        hitAnimationTime += delta;
+    }
+
     private TextureRegion getCurrentFrame() {
         AssetManager assets = AssetManager.getInstance();
         Animation<TextureRegion> anim;
         if (!active) {
             anim = assets.getAnimation(AssetManager.PLAYER_DYING);
             return anim == null ? null : anim.getKeyFrame(dyingTime, false);
+        }
+        anim = assets.getAnimation(AssetManager.PLAYER_HIT);
+        if (anim != null && hitAnimationTime < anim.getAnimationDuration()) {
+            return anim.getKeyFrame(hitAnimationTime, false);
+        }
+        anim = assets.getAnimation(AssetManager.PLAYER_PARRY);
+        if (anim != null && parryAnimationTime < anim.getAnimationDuration()) {
+            return anim.getKeyFrame(parryAnimationTime, false);
         }
         if (shootAnimationRemaining > 0f) {
             anim = assets.getAnimation(AssetManager.PLAYER_SHOOT);
@@ -270,7 +290,10 @@ public class Player extends GameObject {
 
         float previousHealth = health;
         health -= damage;
-        if (health < previousHealth) triggerHitFlash();
+        if (health < previousHealth) {
+            hitAnimationTime = 0f;
+            triggerHitFlash();
+        }
         if (health <= 0) {
             health = 0;
             destroy();

@@ -157,6 +157,7 @@ public class GameScreen implements Screen {
         }
         Level level = levelManager.getCurrentLevel();
 
+        player.updateBodyAnimations(dt);
         player.updateHitFlash(dt);
         level.updateHitFlashes(dt);
 
@@ -193,6 +194,7 @@ public class GameScreen implements Screen {
         }
 
         if (Gdx.input.isKeyJustPressed(Input.Keys.F) && parrySystem.beginParry()) {
+            player.startParryAnimation();
             parryAnimationTime = 0f;
             parrySuccessPlaying = false;
             SoundManager.getInstance().startParry();

@@ -37,6 +37,8 @@ public class AssetManager {
     public static final String PLAYER_WALK = "player_walk";
     public static final String PLAYER_JUMP = "player_jump";
     public static final String PLAYER_SHOOT = "player_shoot";
+    public static final String PLAYER_PARRY = "player_parry";
+    public static final String PLAYER_HIT = "player_hit";
     public static final String PLAYER_DYING = "player_dying";
     public static final String PLAYER_BULLET = "player_bullet";
 
@@ -294,6 +296,8 @@ public class AssetManager {
         registerAnimationFromFiles(PLAYER_IDLE, "player/idle/", "idle", 2, 0.15f, Animation.PlayMode.LOOP);
         registerAnimationFromFiles(PLAYER_WALK, "player/walk/", "walk", 4, 0.10f, Animation.PlayMode.LOOP);
         registerAnimationFromFiles(PLAYER_JUMP, "player/jump/", "jump", 9, 0.10f, Animation.PlayMode.NORMAL);
+        registerAnimationFromFiles(PLAYER_PARRY, "player/parry/", "parry", 5, 0.04f, Animation.PlayMode.NORMAL);
+        registerAnimationFromFiles(PLAYER_HIT, "player/hit/", "hit-player", 2, 0.08f, Animation.PlayMode.NORMAL);
         registerAnimationFromFiles(PLAYER_SHOOT, "player/shoot/", "shoot", 2, 0.08f, Animation.PlayMode.NORMAL);
         // belom ada buat mati
         registerAnimationFromFiles(PLAYER_DYING, "player/dying/", "dying", 7, 0.12f, Animation.PlayMode.NORMAL);
