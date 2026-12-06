@@ -19,7 +19,6 @@ import java.util.List;
 /** Temp keyboard-driven UI */
 public class LeaderboardPanel {
     private static final float TIMER_SCALE = 1.75f;
-    // Leave the top 42 viewport units clear for the boss health bar.
     private static final float TIMER_TOP_MARGIN = 48f;
     private static final Color FROZEN_TEXT = new Color(0.76f, 0.94f, 1f, 1f);
     private final FitViewport viewport = new FitViewport(960, 540);
