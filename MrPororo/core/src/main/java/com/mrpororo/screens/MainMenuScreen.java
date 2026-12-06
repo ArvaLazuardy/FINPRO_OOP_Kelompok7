@@ -455,7 +455,7 @@ public class MainMenuScreen implements Screen {
         float spinningX =
             (WIDTH - spinningWidth) / 2f;
 
-        float spinningY = state == MenuState.OPTIONS ? 110f : 75f;
+        float spinningY = 75f;
 
         batch.draw(
             currentSpinningFrame,
